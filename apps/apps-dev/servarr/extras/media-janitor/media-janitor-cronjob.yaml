@@ -1,0 +1,58 @@
+# Supprime chaque nuit les films non vus depuis MAX_IDLE_DAYS jours :
+# torrent + fichiers de téléchargement (qBittorrent), film (Radarr), demande (Seerr).
+# Script : media-janitor-script.yaml. DRY_RUN="true" pour seulement lister.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: media-janitor
+  namespace: servarr
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: janitor
+              image: python:3.13.5-alpine3.22
+              command: ["python3", "-u", "/scripts/janitor.py"]
+              env:
+                - name: DRY_RUN
+                  value: "false"
+                - name: MAX_IDLE_DAYS
+                  value: "180"
+              envFrom:
+                - secretRef:
+                    name: media-janitor
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: media-janitor-script

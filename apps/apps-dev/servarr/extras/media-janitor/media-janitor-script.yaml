@@ -1,0 +1,180 @@
+apiVersion: v1
+data:
+  janitor.py: |
+    #!/usr/bin/env python3
+    """media-janitor : supprime les films non vus depuis N jours.
+
+    Règle : dernière activité = max(date d'ajout dans Jellyfin, dernière lecture
+    par n'importe quel utilisateur). Si elle date de plus de MAX_IDLE_DAYS et que
+    personne n'a mis le film en favori, le film est supprimé :
+      1. torrents associés dans qBittorrent (avec leurs fichiers de téléchargement),
+      2. film + fichiers dans Radarr (sans exclusion d'import),
+      3. média dans Seerr (pour qu'il puisse être redemandé),
+    puis la bibliothèque Jellyfin est rafraîchie.
+
+    DRY_RUN=true (par défaut) : n'affiche que ce qui serait supprimé.
+    """
+    import datetime as dt
+    import http.cookiejar
+    import json
+    import os
+    import sys
+    import urllib.parse
+    import urllib.request
+
+    DRY_RUN = os.environ.get("DRY_RUN", "true").lower() != "false"
+    MAX_IDLE_DAYS = int(os.environ.get("MAX_IDLE_DAYS", "180"))
+
+    JELLYFIN = os.environ.get("JELLYFIN_URL", "http://servarr-jellyfin:8096")
+    RADARR = os.environ.get("RADARR_URL", "http://servarr-radarr:7878")
+    SEERR = os.environ.get("SEERR_URL", "http://servarr-seerr:5055")
+    QBIT = os.environ.get("QBIT_URL", "http://servarr-qbittorrent-web:8080")
+
+    JELLYFIN_KEY = os.environ["JELLYFIN_API_KEY"]
+    RADARR_KEY = os.environ["RADARR_API_KEY"]
+    SEERR_KEY = os.environ["SEERR_API_KEY"]
+    QBIT_USER = os.environ["QBIT_USERNAME"]
+    QBIT_PASS = os.environ["QBIT_PASSWORD"]
+
+    _cookies = http.cookiejar.CookieJar()
+    _opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_cookies))
+
+
+    def call(method, url, headers=None, data=None, form=None):
+        body = None
+        hdrs = dict(headers or {})
+        if data is not None:
+            body = json.dumps(data).encode()
+            hdrs["Content-Type"] = "application/json"
+        elif form is not None:
+            body = urllib.parse.urlencode(form).encode()
+            hdrs["Content-Type"] = "application/x-www-form-urlencoded"
+        req = urllib.request.Request(url, data=body, method=method, headers=hdrs)
+        with _opener.open(req, timeout=60) as resp:
+            raw = resp.read()
+        if not raw:
+            return None
+        try:
+            return json.loads(raw)
+        except ValueError:
+            return raw.decode(errors="replace")
+
+
+    def jf(method, path):
+        return call(method, f"{JELLYFIN}/{path}",
+                    {"Authorization": f'MediaBrowser Token="{JELLYFIN_KEY}"'})
+
+
+    def radarr(method, path):
+        return call(method, f"{RADARR}/api/v3/{path}", {"X-Api-Key": RADARR_KEY})
+
+
+    def seerr(method, path):
+        return call(method, f"{SEERR}/api/v1/{path}", {"X-Api-Key": SEERR_KEY})
+
+
+    def parse_date(value):
+        if not value:
+            return None
+        # Jellyfin renvoie jusqu'à 7 décimales, fromisoformat en accepte 6.
+        value = value.replace("Z", "+00:00")
+        if "." in value:
+            head, tail = value.split(".", 1)
+            frac = "".join(c for c in tail if c.isdigit())
+            tz = tail[len(frac):]
+            value = f"{head}.{frac[:6]}{tz}"
+        d = dt.datetime.fromisoformat(value)
+        return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+
+
+    def collect_movies():
+        """tmdbId -> {name, last_activity, favorite}"""
+        movies = {}
+        for user in jf("GET", "Users"):
+            items = jf("GET", f"Users/{user['Id']}/Items?IncludeItemTypes=Movie"
+                              "&Recursive=true&Fields=DateCreated,ProviderIds")["Items"]
+            for it in items:
+                tmdb = (it.get("ProviderIds") or {}).get("Tmdb")
+                if not tmdb:
+                    print(f"  ! sans id TMDB, ignoré : {it['Name']}")
+                    continue
+                m = movies.setdefault(int(tmdb), {
+                    "name": f"{it['Name']} ({it.get('ProductionYear', '?')})",
+                    "last": parse_date(it.get("DateCreated")),
+                    "favorite": False,
+                })
+                ud = it.get("UserData") or {}
+                played = parse_date(ud.get("LastPlayedDate"))
+                if played and (m["last"] is None or played > m["last"]):
+                    m["last"] = played
+                m["favorite"] |= bool(ud.get("IsFavorite"))
+        return movies
+
+
+    def torrent_hashes(movie_id):
+        hist = radarr("GET", f"history/movie?movieId={movie_id}")
+        return sorted({h["downloadId"].lower() for h in hist if h.get("downloadId")})
+
+
+    def main():
+        now = dt.datetime.now(dt.timezone.utc)
+        cutoff = now - dt.timedelta(days=MAX_IDLE_DAYS)
+        print(f"media-janitor | DRY_RUN={DRY_RUN} | inactif depuis > {MAX_IDLE_DAYS} j "
+              f"(avant {cutoff:%Y-%m-%d})")
+
+        movies = collect_movies()
+        radarr_by_tmdb = {m["tmdbId"]: m for m in radarr("GET", "movie")}
+
+        candidates = []
+        for tmdb, m in sorted(movies.items(), key=lambda kv: kv[1]["last"] or now):
+            last = m["last"]
+            status = "garder"
+            if m["favorite"]:
+                status = "garder (favori)"
+            elif last and last < cutoff:
+                status = "SUPPRIMER"
+                candidates.append((tmdb, m))
+            print(f"  {status:16} dernière activité {last:%Y-%m-%d}  {m['name']}")
+
+        if not candidates:
+            print("Rien à supprimer.")
+            return 0
+
+        call("POST", f"{QBIT}/api/v2/auth/login", form={"username": QBIT_USER, "password": QBIT_PASS})
+        live_hashes = {t["hash"].lower() for t in call("GET", f"{QBIT}/api/v2/torrents/info")}
+
+        freed = 0
+        for tmdb, m in candidates:
+            rm = radarr_by_tmdb.get(tmdb)
+            if not rm:
+                print(f"  ! {m['name']} absent de Radarr, suppression manuelle nécessaire")
+                continue
+            size = rm.get("sizeOnDisk", 0)
+            freed += size
+            hashes = [h for h in torrent_hashes(rm["id"]) if h in live_hashes]
+            info = seerr("GET", f"movie/{tmdb}").get("mediaInfo") or {}
+            print(f"-> {m['name']} : {size / 1e9:.1f} Go, {len(hashes)} torrent(s), "
+                  f"Seerr media id={info.get('id')}")
+            if DRY_RUN:
+                continue
+            if hashes:
+                call("POST", f"{QBIT}/api/v2/torrents/delete",
+                     form={"hashes": "|".join(hashes), "deleteFiles": "true"})
+            radarr("DELETE", f"movie/{rm['id']}?deleteFiles=true&addImportExclusion=false")
+            if info.get("id"):
+                seerr("DELETE", f"media/{info['id']}")
+
+        print(f"{'Libérerait' if DRY_RUN else 'Libéré'} ~{freed / 1e9:.1f} Go "
+              f"({len(candidates)} film(s))")
+        if not DRY_RUN:
+            jf("POST", "Library/Refresh")
+        return 0
+
+
+    if __name__ == "__main__":
+        sys.exit(main())
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: media-janitor-script
+  namespace: servarr
