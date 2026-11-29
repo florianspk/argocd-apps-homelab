@@ -2,6 +2,8 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: authentik
+  # NB a CNPG Database must live in the same namespace as its Cluster.
+  namespace: common
 spec:
   name: authentik
   owner: authentik_user
