@@ -1,0 +1,138 @@
+apiVersion: v1
+data:
+  apps-overview.json: "{\"annotations\":{\"list\":[{\"builtIn\":1,\"datasource\":{\"type\":\"grafana\",\"uid\":\"--
+    Grafana --\"},\"enable\":true,\"hide\":true,\"iconColor\":\"rgba(0, 211, 255,
+    1)\",\"name\":\"Annotations & Alerts\",\"type\":\"dashboard\"}]},\"editable\":true,\"fiscalYearStartMonth\":0,\"graphTooltip\":0,\"liveNow\":false,\"panels\":[{\"collapsed\":false,\"gridPos\":{\"h\":1,\"w\":24,\"x\":0,\"y\":0},\"id\":33,\"title\":\"Santé\",\"type\":\"row\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Deployments
+    + StatefulSets avec replicas > 0. 'Up' = tous les replicas désirés sont disponibles.
+    Down > 0 → voir le panel juste en dessous pour savoir lequel.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"fixedColor\":\"text\",\"mode\":\"fixed\"},\"decimals\":0,\"thresholds\":{\"mode\":\"absolute\",\"steps\":[{\"color\":\"green\",\"value\":0},{\"color\":\"red\",\"value\":80}]},\"unit\":\"none\"},\"overrides\":[{\"matcher\":{\"id\":\"byFrameRefID\",\"options\":\"A\"},\"properties\":[{\"id\":\"color\",\"value\":{\"fixedColor\":\"green\",\"mode\":\"fixed\"}}]},{\"matcher\":{\"id\":\"byFrameRefID\",\"options\":\"C\"},\"properties\":[{\"id\":\"color\",\"value\":{\"mode\":\"thresholds\"}},{\"id\":\"thresholds\",\"value\":{\"mode\":\"absolute\",\"steps\":[{\"color\":\"green\",\"value\":0},{\"color\":\"red\",\"value\":1}]}}]}]},\"gridPos\":{\"h\":6,\"w\":8,\"x\":0,\"y\":1},\"id\":30,\"options\":{\"colorMode\":\"background\",\"graphMode\":\"none\",\"justifyMode\":\"center\",\"orientation\":\"horizontal\",\"percentChangeColorMode\":\"standard\",\"reduceOptions\":{\"calcs\":[\"lastNotNull\"],\"fields\":\"\",\"values\":false},\"showPercentChange\":false,\"textMode\":\"value_and_name\",\"wideLayout\":true},\"pluginVersion\":\"13.3.2\",\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"(count(kube_deployment_status_replicas_available{namespace=~\\\"$namespace\\\",
+    deployment=~\\\"$app\\\"} >= on (namespace, deployment) (kube_deployment_spec_replicas{namespace=~\\\"$namespace\\\",
+    deployment=~\\\"$app\\\"} > 0)) or vector(0)) + (count(kube_statefulset_status_replicas_ready{namespace=~\\\"$namespace\\\",
+    statefulset=~\\\"$app\\\"} >= on (namespace, statefulset) (kube_statefulset_replicas{namespace=~\\\"$namespace\\\",
+    statefulset=~\\\"$app\\\"} > 0)) or vector(0))\",\"instant\":true,\"legendFormat\":\"Up\",\"range\":false,\"refId\":\"A\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"((count(kube_deployment_spec_replicas{namespace=~\\\"$namespace\\\",
+    deployment=~\\\"$app\\\"} > 0) or vector(0)) + (count(kube_statefulset_replicas{namespace=~\\\"$namespace\\\",
+    statefulset=~\\\"$app\\\"} > 0) or vector(0))) - ((count(kube_deployment_status_replicas_available{namespace=~\\\"$namespace\\\",
+    deployment=~\\\"$app\\\"} >= on (namespace, deployment) (kube_deployment_spec_replicas{namespace=~\\\"$namespace\\\",
+    deployment=~\\\"$app\\\"} > 0)) or vector(0)) + (count(kube_statefulset_status_replicas_ready{namespace=~\\\"$namespace\\\",
+    statefulset=~\\\"$app\\\"} >= on (namespace, statefulset) (kube_statefulset_replicas{namespace=~\\\"$namespace\\\",
+    statefulset=~\\\"$app\\\"} > 0)) or vector(0)))\",\"instant\":true,\"legendFormat\":\"Down\",\"range\":false,\"refId\":\"C\"}],\"title\":\"Déploiements\",\"type\":\"stat\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Vide
+    = tout va bien. CrashLoop → logs du conteneur ; OOMKilled (dernier arrêt) → augmenter
+    la limit mémoire ou chercher la fuite.\",\"fieldConfig\":{\"defaults\":{\"custom\":{\"align\":\"auto\",\"cellOptions\":{\"type\":\"auto\"},\"footer\":{\"reducers\":[]},\"inspect\":false},\"thresholds\":{\"mode\":\"absolute\",\"steps\":[{\"color\":\"green\",\"value\":0},{\"color\":\"red\",\"value\":80}]}}},\"gridPos\":{\"h\":6,\"w\":16,\"x\":8,\"y\":1},\"id\":3,\"options\":{\"cellHeight\":\"sm\",\"showHeader\":true,\"zebraStriping\":false},\"pluginVersion\":\"13.3.2\",\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"max
+    by (namespace, pod, container, reason) (kube_pod_container_status_waiting_reason{namespace=~\\\"$namespace\\\",
+    pod=~\\\"($app)-.*\\\", reason=~\\\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError\\\"})
+    == 1 or max by (namespace, pod, container, reason) (kube_pod_container_status_last_terminated_reason{namespace=~\\\"$namespace\\\",
+    pod=~\\\"($app)-.*\\\", reason=\\\"OOMKilled\\\"}) == 1\",\"format\":\"table\",\"instant\":true,\"legendFormat\":\"\",\"range\":false,\"refId\":\"A\"}],\"title\":\"Pods
+    en échec (CrashLoop / Pull / OOMKilled)\",\"transformations\":[{\"id\":\"organize\",\"options\":{\"excludeByName\":{\"Time\":true,\"Value\":true}}}],\"type\":\"table\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Un
+    restart ponctuel n'est pas actionnable ; une courbe qui monte en continu = boucle
+    de crash.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"custom\":{\"drawStyle\":\"bars\",\"fillOpacity\":60,\"lineWidth\":1,\"showPoints\":\"auto\",\"spanNulls\":false,\"stacking\":{\"group\":\"A\",\"mode\":\"none\"},\"thresholdsStyle\":{\"mode\":\"off\"}},\"unit\":\"short\"}},\"gridPos\":{\"h\":6,\"w\":24,\"x\":0,\"y\":7},\"id\":4,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"sum
+    by (namespace, workload) (increase(kube_pod_container_status_restarts_total{namespace=~\\\"$namespace\\\"}[1h])
+    * on (namespace, pod) group_left (workload) namespace_workload_pod:kube_pod_owner:relabel{namespace=~\\\"$namespace\\\",
+    workload=~\\\"$app\\\"}) > 0\",\"legendFormat\":\"{{namespace}}/{{workload}}\",\"refId\":\"A\"}],\"title\":\"Restarts
+    (par heure)\",\"type\":\"timeseries\"},{\"collapsed\":false,\"gridPos\":{\"h\":1,\"w\":24,\"x\":0,\"y\":13},\"id\":34,\"title\":\"HTTP
+    — ingress Traefik (public) + Cilium/Envoy (.lab)\",\"type\":\"row\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Contexte
+    pour le taux de 5xx. Filtré par namespace uniquement (le service d'ingress ne
+    porte pas le nom du workload). Une chute à 0 sur une app habituellement utilisée
+    = vérifier l'ingress / le tunnel.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"unit\":\"reqps\"}},\"gridPos\":{\"h\":8,\"w\":8,\"x\":0,\"y\":14},\"id\":6,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"sum
+    by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total{service=~\\\"($namespace)-.+\\\"}[$__rate_interval]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"))
+    or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\\\"kube-system/cilium-ingress/($namespace)_.+\\\"}[$__rate_interval]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"))\",\"legendFormat\":\"{{namespace}}/{{svc}}\",\"refId\":\"A\"}],\"title\":\"Requêtes
+    / s\",\"type\":\"timeseries\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Au-dessus
+    de 5 % de façon durable → logs de l'app (panel Logs ci-dessous). Un trafic très
+    faible rend le ratio bruité.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"custom\":{\"thresholdsStyle\":{\"mode\":\"line\"}},\"min\":0,\"thresholds\":{\"mode\":\"absolute\",\"steps\":[{\"color\":\"green\",\"value\":0},{\"color\":\"red\",\"value\":0.05}]},\"unit\":\"percentunit\"}},\"gridPos\":{\"h\":8,\"w\":8,\"x\":8,\"y\":14},\"id\":7,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"(sum
+    by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total{service=~\\\"($namespace)-.+\\\",
+    code=~\\\"5..\\\"}[$__rate_interval]), \\\"namespace\\\", \\\"$1\\\", \\\"service\\\",
+    \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"))
+    or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\\\"kube-system/cilium-ingress/($namespace)_.+\\\",
+    envoy_response_code=~\\\"5..\\\"}[$__rate_interval]), \\\"namespace\\\", \\\"$1\\\",
+    \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\")))
+    / (sum by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total{service=~\\\"($namespace)-.+\\\"}[$__rate_interval]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"))
+    or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\\\"kube-system/cilium-ingress/($namespace)_.+\\\"}[$__rate_interval]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\")))\",\"legendFormat\":\"{{namespace}}/{{svc}}\",\"refId\":\"A\"}],\"title\":\"Taux
+    de 5xx\",\"type\":\"timeseries\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Une
+    p95 qui décolle sans hausse de trafic → saturation CPU/mémoire de l'app ou de
+    sa base (voir Ressources).\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"unit\":\"s\"}},\"gridPos\":{\"h\":8,\"w\":8,\"x\":16,\"y\":14},\"id\":8,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"histogram_quantile(0.95,
+    sum by (le, namespace, svc) (label_replace(label_replace(rate(traefik_service_request_duration_seconds_bucket{service=~\\\"($namespace)-.+\\\"}[$__rate_interval]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\")))\",\"legendFormat\":\"{{namespace}}/{{svc}}
+    (traefik)\",\"refId\":\"A\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"histogram_quantile(0.95,
+    sum by (le, namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name=~\\\"kube-system/cilium-ingress/($namespace)_.+\\\"}[$__rate_interval]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\")))
+    / 1000\",\"legendFormat\":\"{{namespace}}/{{svc}} (envoy)\",\"refId\":\"B\"}],\"title\":\"Latence
+    p95\",\"type\":\"timeseries\"},{\"collapsed\":false,\"gridPos\":{\"h\":1,\"w\":24,\"x\":0,\"y\":22},\"id\":35,\"title\":\"Ressources\",\"type\":\"row\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Usage
+    durablement > request → augmenter la request (sinon le scheduler surcharge le
+    node). Les workloads sans request n'ont pas de ligne pointillée.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"unit\":\"cores\"},\"overrides\":[{\"matcher\":{\"id\":\"byFrameRefID\",\"options\":\"B\"},\"properties\":[{\"id\":\"custom.lineStyle\",\"value\":{\"dash\":[10,10],\"fill\":\"dash\"}},{\"id\":\"custom.fillOpacity\",\"value\":0}]}]},\"gridPos\":{\"h\":8,\"w\":8,\"x\":0,\"y\":23},\"id\":10,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"sum
+    by (namespace, workload) (rate(container_cpu_usage_seconds_total{namespace=~\\\"$namespace\\\",
+    container!=\\\"\\\", container!=\\\"POD\\\"}[$__rate_interval]) * on (namespace,
+    pod) group_left (workload) namespace_workload_pod:kube_pod_owner:relabel{namespace=~\\\"$namespace\\\",
+    workload=~\\\"$app\\\"})\",\"legendFormat\":\"{{namespace}}/{{workload}}\",\"refId\":\"A\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"sum
+    by (namespace, workload) (kube_pod_container_resource_requests{resource=\\\"cpu\\\",
+    namespace=~\\\"$namespace\\\"} * on (namespace, pod) group_left (workload) namespace_workload_pod:kube_pod_owner:relabel{namespace=~\\\"$namespace\\\",
+    workload=~\\\"$app\\\"})\",\"legendFormat\":\"{{namespace}}/{{workload}} request\",\"refId\":\"B\"}],\"title\":\"CPU
+    utilisé vs requests\",\"type\":\"timeseries\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Au-dessus
+    de 90 % → OOMKill imminent : augmenter la limit ou investiguer. Seuls les conteneurs
+    AVEC limit apparaissent.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"custom\":{\"thresholdsStyle\":{\"mode\":\"line\"}},\"max\":1.1,\"min\":0,\"thresholds\":{\"mode\":\"absolute\",\"steps\":[{\"color\":\"green\",\"value\":0},{\"color\":\"orange\",\"value\":0.8},{\"color\":\"red\",\"value\":0.9}]},\"unit\":\"percentunit\"}},\"gridPos\":{\"h\":8,\"w\":8,\"x\":8,\"y\":23},\"id\":11,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"max
+    by (namespace, pod, container) (container_memory_working_set_bytes{namespace=~\\\"$namespace\\\",
+    pod=~\\\"($app)-.*\\\", container!=\\\"\\\", container!=\\\"POD\\\"}) / max by
+    (namespace, pod, container) (kube_pod_container_resource_limits{resource=\\\"memory\\\",
+    namespace=~\\\"$namespace\\\", pod=~\\\"($app)-.*\\\"})\",\"legendFormat\":\"{{namespace}}/{{pod}}/{{container}}\",\"refId\":\"A\"}],\"title\":\"Mémoire
+    / limit\",\"type\":\"timeseries\"},{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"description\":\"Sert
+    à dimensionner requests/limits des apps qui n'en ont pas : prendre le max sur
+    7 j + 20-30 %.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"unit\":\"bytes\"}},\"gridPos\":{\"h\":8,\"w\":8,\"x\":16,\"y\":23},\"id\":12,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"expr\":\"sum
+    by (namespace, workload) (container_memory_working_set_bytes{namespace=~\\\"$namespace\\\",
+    container!=\\\"\\\", container!=\\\"POD\\\"} * on (namespace, pod) group_left
+    (workload) namespace_workload_pod:kube_pod_owner:relabel{namespace=~\\\"$namespace\\\",
+    workload=~\\\"$app\\\"})\",\"legendFormat\":\"{{namespace}}/{{workload}}\",\"refId\":\"A\"}],\"title\":\"Mémoire
+    (working set) par workload\",\"type\":\"timeseries\"},{\"collapsed\":false,\"gridPos\":{\"h\":1,\"w\":24,\"x\":0,\"y\":31},\"id\":36,\"title\":\"Logs\",\"type\":\"row\"},{\"datasource\":{\"type\":\"loki\",\"uid\":\"${loki}\"},\"description\":\"Une
+    hausse soudaine de 'error' → regarder le panel du bas. Une chute à zéro → l'app
+    est figée ou Alloy ne collecte plus.\",\"fieldConfig\":{\"defaults\":{\"color\":{\"mode\":\"palette-classic\"},\"custom\":{\"drawStyle\":\"bars\",\"fillOpacity\":70,\"stacking\":{\"group\":\"A\",\"mode\":\"normal\"}},\"unit\":\"short\"},\"overrides\":[{\"matcher\":{\"id\":\"byName\",\"options\":\"error\"},\"properties\":[{\"id\":\"color\",\"value\":{\"fixedColor\":\"red\",\"mode\":\"fixed\"}}]},{\"matcher\":{\"id\":\"byName\",\"options\":\"warn\"},\"properties\":[{\"id\":\"color\",\"value\":{\"fixedColor\":\"orange\",\"mode\":\"fixed\"}}]},{\"matcher\":{\"id\":\"byName\",\"options\":\"info\"},\"properties\":[{\"id\":\"color\",\"value\":{\"fixedColor\":\"green\",\"mode\":\"fixed\"}}]},{\"matcher\":{\"id\":\"byName\",\"options\":\"debug\"},\"properties\":[{\"id\":\"color\",\"value\":{\"fixedColor\":\"blue\",\"mode\":\"fixed\"}}]},{\"matcher\":{\"id\":\"byName\",\"options\":\"unknown\"},\"properties\":[{\"id\":\"color\",\"value\":{\"fixedColor\":\"text\",\"mode\":\"fixed\"}}]}]},\"gridPos\":{\"h\":7,\"w\":24,\"x\":0,\"y\":32},\"id\":14,\"options\":{\"legend\":{\"calcs\":[],\"displayMode\":\"list\",\"placement\":\"bottom\",\"showLegend\":true},\"tooltip\":{\"mode\":\"single\",\"sort\":\"none\"}},\"targets\":[{\"datasource\":{\"type\":\"loki\",\"uid\":\"${loki}\"},\"expr\":\"sum
+    by (detected_level) (count_over_time({namespace=~\\\"$namespace\\\", pod=~\\\"($app)-.*\\\"}
+    [$__auto]))\",\"legendFormat\":\"{{detected_level}}\",\"refId\":\"A\"}],\"title\":\"Volume
+    de logs par niveau\",\"type\":\"timeseries\"},{\"datasource\":{\"type\":\"loki\",\"uid\":\"${loki}\"},\"description\":\"Chiffres,
+    IDs et horodatages remplacés par # pour regrouper les erreurs identiques. Le haut
+    du tableau = la cause à traiter en premier.\",\"fieldConfig\":{\"defaults\":{\"custom\":{\"align\":\"auto\",\"cellOptions\":{\"type\":\"auto\"},\"inspect\":true}},\"overrides\":[{\"matcher\":{\"id\":\"byName\",\"options\":\"Nombre\"},\"properties\":[{\"id\":\"custom.width\",\"value\":90},{\"id\":\"custom.cellOptions\",\"value\":{\"mode\":\"gradient\",\"type\":\"color-background\"}},{\"id\":\"color\",\"value\":{\"mode\":\"continuous-YlRd\"}}]},{\"matcher\":{\"id\":\"byName\",\"options\":\"namespace\"},\"properties\":[{\"id\":\"custom.width\",\"value\":130}]},{\"matcher\":{\"id\":\"byName\",\"options\":\"workload\"},\"properties\":[{\"id\":\"custom.width\",\"value\":170}]}]},\"gridPos\":{\"h\":9,\"w\":24,\"x\":0,\"y\":39},\"id\":32,\"options\":{\"cellHeight\":\"sm\",\"showHeader\":true,\"sortBy\":[{\"desc\":true,\"displayName\":\"Nombre\"}]},\"targets\":[{\"datasource\":{\"type\":\"loki\",\"uid\":\"${loki}\"},\"expr\":\"topk(15,
+    sum by (namespace, workload, msg) (count_over_time({namespace=~\\\"$namespace\\\",
+    pod=~\\\"($app)-.*\\\"} | detected_level=~\\\"error|fatal|critical\\\" | label_format
+    workload=`{{ regexReplaceAll \\\"-[0-9]+$\\\" (regexReplaceAll \\\"-[a-z0-9]{5,10}-[a-z0-9]{5}$\\\"
+    .pod \\\"\\\") \\\"\\\" }}` | label_format msg=`{{ trunc 140 (regexReplaceAll
+    \\\"\\\\\\\\b[0-9a-f]{8,}\\\\\\\\b|\\\\\\\\b\\\\\\\\d+\\\\\\\\b\\\" (regexReplaceAll
+    \\\"^(time=)?\\\\\\\\S*\\\\\\\\d{4}-\\\\\\\\d{2}-\\\\\\\\d{2}[T ][0-9:.,+Z-]*\\\\\\\\s*\\\"
+    __line__ \\\"\\\") \\\"#\\\") }}` [$__range])))\",\"format\":\"table\",\"instant\":true,\"legendFormat\":\"\",\"queryType\":\"instant\",\"range\":false,\"refId\":\"A\"}],\"title\":\"Messages
+    d'erreur les plus fréquents (normalisés)\",\"transformations\":[{\"id\":\"organize\",\"options\":{\"excludeByName\":{\"Time\":true},\"indexByName\":{\"Value
+    #A\":0,\"msg\":3,\"namespace\":1,\"workload\":2},\"renameByName\":{\"Value\":\"Nombre\",\"Value
+    #A\":\"Nombre\",\"msg\":\"Message\"}}}],\"type\":\"table\"},{\"datasource\":{\"type\":\"loki\",\"uid\":\"${loki}\"},\"description\":\"Uniquement
+    les lignes error / critical / fatal. Format : niveau · namespace/workload │ message
+    → erreur (extraits du JSON ou logfmt quand c'est possible, sinon ligne brute sans
+    horodatage). Les lignes répétées sont regroupées. Clic sur une ligne = détails
+    (pod, conteneur, champs parsés). Filtre texte : variable 'Recherche'.\",\"fieldConfig\":{\"defaults\":{},\"overrides\":[]},\"gridPos\":{\"h\":14,\"w\":24,\"x\":0,\"y\":48},\"id\":31,\"options\":{\"dedupStrategy\":\"signature\",\"enableInfiniteScrolling\":true,\"enableLogDetails\":true,\"prettifyLogMessage\":false,\"showCommonLabels\":false,\"showLabels\":false,\"showTime\":true,\"sortOrder\":\"Descending\",\"wrapLogMessage\":true},\"targets\":[{\"datasource\":{\"type\":\"loki\",\"uid\":\"${loki}\"},\"expr\":\"{namespace=~\\\"$namespace\\\",
+    pod=~\\\"($app)-.*\\\"} | detected_level=~\\\"error|fatal|critical\\\" |~ \\\"(?i)$search\\\"
+    | label_format workload=`{{ regexReplaceAll \\\"-[0-9]+$\\\" (regexReplaceAll
+    \\\"-[a-z0-9]{5,10}-[a-z0-9]{5}$\\\" .pod \\\"\\\") \\\"\\\" }}` | json j_msg=\\\"msg\\\",
+    j_message=\\\"message\\\", j_event=\\\"event\\\", j_err=\\\"error\\\" | logfmt
+    l_msg=\\\"msg\\\", l_err=\\\"error\\\" | drop __error__, __error_details__ | line_format
+    `{{ if eq .detected_level \\\"error\\\" }}\U0001F534{{ else }}\U0001F480{{ end
+    }} {{ .namespace }}/{{ .workload }} │ {{ if .j_msg }}{{ .j_msg }}{{ else if .j_message
+    }}{{ .j_message }}{{ else if .j_event }}{{ .j_event }}{{ else if .l_msg }}{{ .l_msg
+    }}{{ else }}{{ regexReplaceAll \\\"\\\\\\\\s+$\\\" (regexReplaceAll \\\"^(time=)?\\\\\\\\S*\\\\\\\\d{4}[-/]\\\\\\\\d{2}[-/]\\\\\\\\d{2}[T
+    ][0-9:.,+Z-]*\\\\\\\\s*\\\" __line__ \\\"\\\") \\\"\\\" }}{{ end }}{{ with .j_err
+    }} → {{ . }}{{ else }}{{ with .l_err }} → {{ . }}{{ end }}{{ end }}`\",\"instant\":false,\"legendFormat\":\"\",\"queryType\":\"range\",\"range\":true,\"refId\":\"A\"}],\"title\":\"Logs
+    d'erreur\",\"type\":\"logs\"}],\"preload\":false,\"refresh\":\"1m\",\"schemaVersion\":42,\"tags\":[\"homelab\"],\"templating\":{\"list\":[{\"current\":{\"text\":\"Prometheus\",\"value\":\"prometheus\"},\"hide\":0,\"includeAll\":false,\"label\":\"Prometheus\",\"multi\":false,\"name\":\"prom\",\"options\":[],\"query\":\"prometheus\",\"refresh\":1,\"regex\":\"\",\"type\":\"datasource\"},{\"current\":{\"text\":\"Loki\",\"value\":\"P8E80F9AEF21F6940\"},\"hide\":0,\"includeAll\":false,\"label\":\"Loki\",\"multi\":false,\"name\":\"loki\",\"options\":[],\"query\":\"loki\",\"refresh\":1,\"regex\":\"\",\"type\":\"datasource\"},{\"current\":{\"text\":[\"All\"],\"value\":[\"$__all\"]},\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"definition\":\"label_values(namespace_workload_pod:kube_pod_owner:relabel{namespace!~\\\"kube-system|kube-public|kube-node-lease|cilium-secrets|piraeus-datastore|cert-manager|observability|argocd|velero|k8tz|cloudnative-pg|default\\\"},
+    namespace)\",\"hide\":0,\"includeAll\":true,\"label\":\"Namespace\",\"multi\":true,\"name\":\"namespace\",\"options\":[],\"query\":{\"query\":\"label_values(namespace_workload_pod:kube_pod_owner:relabel{namespace!~\\\"kube-system|kube-public|kube-node-lease|cilium-secrets|piraeus-datastore|cert-manager|observability|argocd|velero|k8tz|cloudnative-pg|default\\\"},
+    namespace)\",\"refId\":\"namespace\"},\"refresh\":2,\"regex\":\"\",\"sort\":1,\"type\":\"query\"},{\"allValue\":\".+\",\"current\":{\"text\":[\"All\"],\"value\":[\"$__all\"]},\"datasource\":{\"type\":\"prometheus\",\"uid\":\"${prom}\"},\"definition\":\"label_values(namespace_workload_pod:kube_pod_owner:relabel{namespace=~\\\"$namespace\\\"},
+    workload)\",\"hide\":0,\"includeAll\":true,\"label\":\"App\",\"multi\":true,\"name\":\"app\",\"options\":[],\"query\":{\"query\":\"label_values(namespace_workload_pod:kube_pod_owner:relabel{namespace=~\\\"$namespace\\\"},
+    workload)\",\"refId\":\"app\"},\"refresh\":2,\"regex\":\"\",\"sort\":1,\"type\":\"query\"},{\"current\":{\"text\":\"\",\"value\":\"\"},\"hide\":0,\"label\":\"Recherche\",\"name\":\"search\",\"query\":\"\",\"type\":\"textbox\"}]},\"time\":{\"from\":\"now-6h\",\"to\":\"now\"},\"timepicker\":{},\"timezone\":\"browser\",\"title\":\"Apps
+    overview\",\"uid\":\"homelab-apps\"}\n"
+kind: ConfigMap
+metadata:
+  annotations:
+    grafana_folder: Homelab
+  labels:
+    grafana_dashboard: "1"
+  name: grafana-dashboard-homelab-apps

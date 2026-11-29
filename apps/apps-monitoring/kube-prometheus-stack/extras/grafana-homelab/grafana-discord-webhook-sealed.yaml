@@ -1,0 +1,15 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: grafana-discord-webhook
+  namespace: observability
+spec:
+  encryptedData:
+    url: AgCIy5GLFPzYbwyONjBFcqTqQGK20wW+RKgjc+93aLIofiS/Lbaq24sez806dWDlwau/Sjpjq0198tJXI67U0m3O9Uda/CeX++bgUeZW87OqI+x+b8iUXwabfyBgXMPnk5UiuIInDcBAaqBmptNoWWpaWHzxzvpg/sGR3nnBtOBadTP8Qzh5A/575PXn0VVuxmHYa7Xis0MIsCz7vkgX4l2UwAYGj/Xgaoizp9K/b/XmE8ZXqC+seT62wQYWvdSBuDhnvceY6liF0qvADYste2MJlIq7hmRCBPBqq9CJh0VVGY4vlBk3qMo/0sF7ACWrJXwCtzq8n2UxHKDAJuCD6D182F5tArOciZW0Ivu1tKyiHQnm/oqROCdmaXD2eaB/9KN60nQ1Rb6nXIOI9EVjIlnyXJKp4DQw+cYo24203VKY5Vgtrv+HCCUiiYzJPjUM8zZJXsjmtYnRQVM2yC2krfzy10WcaoZfSPMlnUr8v9hMieE1qhwmpCJicMNwSvbdaeMoQx6qEzz3FxXvwCX8WUtrh3tosgRLKRG9x5bmpu1+j50laf2d8qZFsg6vP57jckYf+96rs413u+if+jfqG40VNBknjALjfGrEbK11QPXqVoYT72pLGnuSvQ80C/3Htg0Np77WT6/hiRpTD5vqOAUER20/IB8ZKc4HpWNwcN6e9obp+soA++cNZg4ARXvXbFDQbc4jT3jo6i8y++3fFZwhXxPHiOCEQOUDV6jV3X5So6sMY56ejeB/iVe84rDIm3ztjCgDWfWb3tkYnVRfye1uiFogwfumU0bP7frnq+vWNMolDo6T3hu3jUuvjbmfj2V30ScbMcBTPjoZF+G/na2NgsMcC00e+7Rb
+  template:
+    metadata:
+      creationTimestamp: null
+      name: grafana-discord-webhook
+      namespace: observability
+
