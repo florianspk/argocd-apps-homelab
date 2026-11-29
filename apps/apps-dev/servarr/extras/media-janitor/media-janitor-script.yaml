@@ -2,13 +2,15 @@ apiVersion: v1
 data:
   janitor.py: |
     #!/usr/bin/env python3
-    """media-janitor : supprime les films non vus depuis N jours.
+    """media-janitor : supprime les films et séries non vus depuis N jours.
 
     Règle : dernière activité = max(date d'ajout dans Jellyfin, dernière lecture
-    par n'importe quel utilisateur). Si elle date de plus de MAX_IDLE_DAYS et que
-    personne n'a mis le film en favori, le film est supprimé :
+    par n'importe quel utilisateur). Pour une série, on prend aussi la date d'ajout
+    et la dernière lecture de chacun de ses épisodes (une série qui reçoit de
+    nouveaux épisodes reste donc active). Si cette activité date de plus de
+    MAX_IDLE_DAYS et que personne n'a mis le média en favori, il est supprimé :
       1. torrents associés dans qBittorrent (avec leurs fichiers de téléchargement),
-      2. film + fichiers dans Radarr (sans exclusion d'import),
+      2. film/série + fichiers dans Radarr/Sonarr (sans exclusion d'import),
       3. média dans Seerr (pour qu'il puisse être redemandé),
     puis la bibliothèque Jellyfin est rafraîchie.
 
@@ -24,14 +26,18 @@ data:
 
     DRY_RUN = os.environ.get("DRY_RUN", "true").lower() != "false"
     MAX_IDLE_DAYS = int(os.environ.get("MAX_IDLE_DAYS", "180"))
+    CLEAN_MOVIES = os.environ.get("CLEAN_MOVIES", "true").lower() != "false"
+    CLEAN_SERIES = os.environ.get("CLEAN_SERIES", "true").lower() != "false"
 
     JELLYFIN = os.environ.get("JELLYFIN_URL", "http://servarr-jellyfin:8096")
     RADARR = os.environ.get("RADARR_URL", "http://servarr-radarr:7878")
+    SONARR = os.environ.get("SONARR_URL", "http://servarr-sonarr:80")
     SEERR = os.environ.get("SEERR_URL", "http://servarr-seerr:5055")
     QBIT = os.environ.get("QBIT_URL", "http://servarr-qbittorrent-web:8080")
 
     JELLYFIN_KEY = os.environ["JELLYFIN_API_KEY"]
     RADARR_KEY = os.environ["RADARR_API_KEY"]
+    SONARR_KEY = os.environ.get("SONARR_API_KEY", "")
     SEERR_KEY = os.environ["SEERR_API_KEY"]
     QBIT_USER = os.environ["QBIT_USERNAME"]
     QBIT_PASS = os.environ["QBIT_PASSWORD"]
@@ -69,6 +75,10 @@ data:
         return call(method, f"{RADARR}/api/v3/{path}", {"X-Api-Key": RADARR_KEY})
 
 
+    def sonarr(method, path):
+        return call(method, f"{SONARR}/api/v3/{path}", {"X-Api-Key": SONARR_KEY})
+
+
     def seerr(method, path):
         return call(method, f"{SEERR}/api/v1/{path}", {"X-Api-Key": SEERR_KEY})
 
@@ -87,85 +97,129 @@ data:
         return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
 
 
-    def collect_movies():
-        """tmdbId -> {name, last_activity, favorite}"""
-        movies = {}
-        for user in jf("GET", "Users"):
-            items = jf("GET", f"Users/{user['Id']}/Items?IncludeItemTypes=Movie"
-                              "&Recursive=true&Fields=DateCreated,ProviderIds")["Items"]
-            for it in items:
-                tmdb = (it.get("ProviderIds") or {}).get("Tmdb")
-                if not tmdb:
-                    print(f"  ! sans id TMDB, ignoré : {it['Name']}")
-                    continue
-                m = movies.setdefault(int(tmdb), {
+    def latest(*dates):
+        dates = [d for d in dates if d]
+        return max(dates) if dates else None
+
+
+    def user_items(user_id, item_type, fields):
+        return jf("GET", f"Users/{user_id}/Items?IncludeItemTypes={item_type}"
+                         f"&Recursive=true&Fields={fields}")["Items"]
+
+
+    def collect(users, item_type):
+        """Jellyfin id -> {name, ids, last, favorite} pour Movie ou Series."""
+        out = {}
+        for user in users:
+            for it in user_items(user["Id"], item_type, "DateCreated,ProviderIds"):
+                m = out.setdefault(it["Id"], {
                     "name": f"{it['Name']} ({it.get('ProductionYear', '?')})",
+                    "ids": it.get("ProviderIds") or {},
                     "last": parse_date(it.get("DateCreated")),
                     "favorite": False,
                 })
                 ud = it.get("UserData") or {}
-                played = parse_date(ud.get("LastPlayedDate"))
-                if played and (m["last"] is None or played > m["last"]):
-                    m["last"] = played
+                m["last"] = latest(m["last"], parse_date(ud.get("LastPlayedDate")))
                 m["favorite"] |= bool(ud.get("IsFavorite"))
-        return movies
+        if item_type == "Series":
+            for user in users:
+                for ep in user_items(user["Id"], "Episode", "DateCreated"):
+                    m = out.get(ep.get("SeriesId"))
+                    if not m:
+                        continue
+                    ud = ep.get("UserData") or {}
+                    m["last"] = latest(m["last"], parse_date(ep.get("DateCreated")),
+                                       parse_date(ud.get("LastPlayedDate")))
+        return out
 
 
-    def torrent_hashes(movie_id):
-        hist = radarr("GET", f"history/movie?movieId={movie_id}")
-        return sorted({h["downloadId"].lower() for h in hist if h.get("downloadId")})
-
-
-    def main():
+    def select(items, cutoff, label):
         now = dt.datetime.now(dt.timezone.utc)
-        cutoff = now - dt.timedelta(days=MAX_IDLE_DAYS)
-        print(f"media-janitor | DRY_RUN={DRY_RUN} | inactif depuis > {MAX_IDLE_DAYS} j "
-              f"(avant {cutoff:%Y-%m-%d})")
-
-        movies = collect_movies()
-        radarr_by_tmdb = {m["tmdbId"]: m for m in radarr("GET", "movie")}
-
         candidates = []
-        for tmdb, m in sorted(movies.items(), key=lambda kv: kv[1]["last"] or now):
-            last = m["last"]
+        print(f"== {label}")
+        for m in sorted(items.values(), key=lambda m: m["last"] or now):
             status = "garder"
             if m["favorite"]:
                 status = "garder (favori)"
-            elif last and last < cutoff:
+            elif m["last"] and m["last"] < cutoff:
                 status = "SUPPRIMER"
-                candidates.append((tmdb, m))
-            print(f"  {status:16} dernière activité {last:%Y-%m-%d}  {m['name']}")
+                candidates.append(m)
+            last = f"{m['last']:%Y-%m-%d}" if m["last"] else "?"
+            print(f"  {status:16} dernière activité {last}  {m['name']}")
+        return candidates
 
-        if not candidates:
-            print("Rien à supprimer.")
-            return 0
 
+    def qbit_hashes():
         call("POST", f"{QBIT}/api/v2/auth/login", form={"username": QBIT_USER, "password": QBIT_PASS})
-        live_hashes = {t["hash"].lower() for t in call("GET", f"{QBIT}/api/v2/torrents/info")}
+        return {t["hash"].lower() for t in call("GET", f"{QBIT}/api/v2/torrents/info")}
 
-        freed = 0
-        for tmdb, m in candidates:
-            rm = radarr_by_tmdb.get(tmdb)
-            if not rm:
-                print(f"  ! {m['name']} absent de Radarr, suppression manuelle nécessaire")
-                continue
-            size = rm.get("sizeOnDisk", 0)
-            freed += size
-            hashes = [h for h in torrent_hashes(rm["id"]) if h in live_hashes]
-            info = seerr("GET", f"movie/{tmdb}").get("mediaInfo") or {}
-            print(f"-> {m['name']} : {size / 1e9:.1f} Go, {len(hashes)} torrent(s), "
-                  f"Seerr media id={info.get('id')}")
-            if DRY_RUN:
-                continue
+
+    def delete_media(m, arr_item, arr, history_path, delete_path, seerr_kind, tmdb, live):
+        size = (arr_item.get("statistics") or {}).get("sizeOnDisk", arr_item.get("sizeOnDisk", 0))
+        hashes = sorted({h["downloadId"].lower() for h in arr("GET", history_path)
+                         if h.get("downloadId")} & live)
+        info = {}
+        if tmdb:
+            info = (seerr("GET", f"{seerr_kind}/{tmdb}") or {}).get("mediaInfo") or {}
+        print(f"-> {m['name']} : {size / 1e9:.1f} Go, {len(hashes)} torrent(s), "
+              f"Seerr media id={info.get('id')}")
+        if not DRY_RUN:
             if hashes:
                 call("POST", f"{QBIT}/api/v2/torrents/delete",
                      form={"hashes": "|".join(hashes), "deleteFiles": "true"})
-            radarr("DELETE", f"movie/{rm['id']}?deleteFiles=true&addImportExclusion=false")
+            arr("DELETE", delete_path)
             if info.get("id"):
                 seerr("DELETE", f"media/{info['id']}")
+        return size
 
-        print(f"{'Libérerait' if DRY_RUN else 'Libéré'} ~{freed / 1e9:.1f} Go "
-              f"({len(candidates)} film(s))")
+
+    def main():
+        cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=MAX_IDLE_DAYS)
+        print(f"media-janitor | DRY_RUN={DRY_RUN} | inactif depuis > {MAX_IDLE_DAYS} j "
+              f"(avant {cutoff:%Y-%m-%d})")
+        users = jf("GET", "Users")
+        live = None
+        freed = count = 0
+
+        if CLEAN_MOVIES:
+            movies = select(collect(users, "Movie"), cutoff, "Films")
+            if movies:
+                live = live if live is not None else qbit_hashes()
+                by_tmdb = {r["tmdbId"]: r for r in radarr("GET", "movie")}
+                for m in movies:
+                    tmdb = m["ids"].get("Tmdb")
+                    rm = by_tmdb.get(int(tmdb)) if tmdb else None
+                    if not rm:
+                        print(f"  ! {m['name']} absent de Radarr, suppression manuelle nécessaire")
+                        continue
+                    freed += delete_media(m, rm, radarr, f"history/movie?movieId={rm['id']}",
+                                          f"movie/{rm['id']}?deleteFiles=true&addImportExclusion=false",
+                                          "movie", tmdb, live)
+                    count += 1
+
+        if CLEAN_SERIES and SONARR_KEY:
+            series = select(collect(users, "Series"), cutoff, "Séries")
+            if series:
+                live = live if live is not None else qbit_hashes()
+                all_series = sonarr("GET", "series")
+                by_tvdb = {s["tvdbId"]: s for s in all_series if s.get("tvdbId")}
+                by_tmdb = {s["tmdbId"]: s for s in all_series if s.get("tmdbId")}
+                for m in series:
+                    tvdb, tmdb = m["ids"].get("Tvdb"), m["ids"].get("Tmdb")
+                    ss = (by_tvdb.get(int(tvdb)) if tvdb else None) or \
+                         (by_tmdb.get(int(tmdb)) if tmdb else None)
+                    if not ss:
+                        print(f"  ! {m['name']} absente de Sonarr, suppression manuelle nécessaire")
+                        continue
+                    freed += delete_media(m, ss, sonarr, f"history/series?seriesId={ss['id']}",
+                                          f"series/{ss['id']}?deleteFiles=true&addImportListExclusion=false",
+                                          "tv", tmdb or ss.get("tmdbId"), live)
+                    count += 1
+
+        if not count:
+            print("Rien à supprimer.")
+            return 0
+        print(f"{'Libérerait' if DRY_RUN else 'Libéré'} ~{freed / 1e9:.1f} Go ({count} média(s))")
         if not DRY_RUN:
             jf("POST", "Library/Refresh")
         return 0

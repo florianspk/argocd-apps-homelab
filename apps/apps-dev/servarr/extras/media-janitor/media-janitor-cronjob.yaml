@@ -1,5 +1,5 @@
-# Supprime chaque nuit les films non vus depuis MAX_IDLE_DAYS jours :
-# torrent + fichiers de téléchargement (qBittorrent), film (Radarr), demande (Seerr).
+# Supprime chaque nuit les films et séries non vus depuis MAX_IDLE_DAYS jours :
+# torrent + fichiers de téléchargement (qBittorrent), film/série (Radarr/Sonarr), demande (Seerr).
 # Script : media-janitor-script.yaml. DRY_RUN="true" pour seulement lister.
 apiVersion: batch/v1
 kind: CronJob
