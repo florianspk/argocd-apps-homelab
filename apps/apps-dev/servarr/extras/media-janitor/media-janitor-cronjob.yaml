@@ -1,6 +1,6 @@
 # Supprime chaque nuit les films non vus depuis MAX_IDLE_DAYS jours :
 # torrent + fichiers de téléchargement (qBittorrent), film (Radarr), demande (Seerr).
-# Script : media-janitor-script.yaml. Passer DRY_RUN à "false" pour supprimer réellement.
+# Script : media-janitor-script.yaml. DRY_RUN="true" pour seulement lister.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -31,7 +31,7 @@ spec:
               command: ["python3", "-u", "/scripts/janitor.py"]
               env:
                 - name: DRY_RUN
-                  value: "true"
+                  value: "false"
                 - name: MAX_IDLE_DAYS
                   value: "180"
               envFrom:
