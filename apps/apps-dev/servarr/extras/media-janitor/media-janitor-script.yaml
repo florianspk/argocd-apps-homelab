@@ -21,6 +21,7 @@ data:
     import json
     import os
     import sys
+    import time
     import urllib.parse
     import urllib.request
 
@@ -28,6 +29,7 @@ data:
     MAX_IDLE_DAYS = int(os.environ.get("MAX_IDLE_DAYS", "180"))
     CLEAN_MOVIES = os.environ.get("CLEAN_MOVIES", "true").lower() != "false"
     CLEAN_SERIES = os.environ.get("CLEAN_SERIES", "true").lower() != "false"
+    REFRESH_DELAY = int(os.environ.get("REFRESH_DELAY_SECONDS", "120"))
 
     JELLYFIN = os.environ.get("JELLYFIN_URL", "http://servarr-jellyfin:8096")
     RADARR = os.environ.get("RADARR_URL", "http://servarr-radarr:7878")
@@ -221,6 +223,9 @@ data:
             return 0
         print(f"{'Libérerait' if DRY_RUN else 'Libéré'} ~{freed / 1e9:.1f} Go ({count} média(s))")
         if not DRY_RUN:
+            # Laisse le temps aux suppressions d'arriver sur le NFS : un scan lancé
+            # tout de suite voit encore une partie des fichiers.
+            time.sleep(REFRESH_DELAY)
             jf("POST", "Library/Refresh")
         return 0
 
