@@ -39,7 +39,7 @@ data:
     \             \"receiver\": \"discord\",\n              \"object_matchers\": [\n
     \               [\n                  \"severity\",\n                  \"=\",\n
     \                 \"warning\"\n                ]\n              ]\n            }\n
-    \         ]\n        }\n      ]\n    }\n  ]\n}\n\n"
+    \         ]\n        }\n      ]\n    }\n  ]\n}\n\n\n"
   homelab-rules.json: "{\n  \"apiVersion\": 1,\n  \"groups\": [\n    {\n      \"orgId\":
     1,\n      \"name\": \"homelab-apps\",\n      \"folder\": \"Homelab\",\n      \"interval\":
     \"1m\",\n      \"rules\": [\n        {\n          \"uid\": \"hl-app-down\",\n
@@ -603,7 +603,159 @@ data:
     à 82 °C, throttling au-delà. Vérifier ventilateur / poussière / pâte thermique.\",\n
     \           \"dashboard\": \"/d/homelab-proxmox/proxmox\"\n          },\n          \"labels\":
     {\n            \"severity\": \"warning\",\n            \"team\": \"homelab\"\n
-    \         },\n          \"isPaused\": false\n        }\n      ]\n    }\n  ]\n}"
+    \         },\n          \"isPaused\": false\n        }\n      ]\n    },\n    {\n
+    \     \"orgId\": 1,\n      \"name\": \"homelab-raspberry\",\n      \"folder\":
+    \"Homelab\",\n      \"interval\": \"1m\",\n      \"rules\": [\n        {\n          \"uid\":
+    \"hl-rpi-muet\",\n          \"title\": \"Raspberry Pi muet\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max(up{job=\\\"rpi-node\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        1\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"Alerting\",\n          \"execErrState\": \"Error\",\n
+    \         \"for\": \"10m\",\n          \"annotations\": {\n            \"summary\":
+    \"raspb-home-01 n'envoie plus de métriques\",\n            \"description\": \"Plus
+    aucune donnée du Pi (remote write) depuis 10 min : Pi éteint, réseau du site ou
+    Tailscale coupé, route 172.31.1.0/24 perdue (`tailscale set --accept-routes`),
+    ou agent arrêté (`systemctl status prometheus`). Home Assistant est probablement
+    injoignable aussi.\",\n            \"dashboard\": \"/d/homelab-raspberry/raspberry-pi\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-rpi-docker\",\n          \"title\":
+    \"Docker arrêté sur le Raspberry Pi\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max(node_systemd_unit_state{job=\\\"rpi-node\\\",
+    name=\\\"docker.service\\\", state=\\\"active\\\"})\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"lt\",\n                      \"params\": [\n                        1\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"docker.service n'est plus actif sur raspb-home-01\",\n            \"description\":
+    \"Home Assistant tourne en conteneur Docker sur le Pi : il est arrêté. `sudo systemctl
+    status docker`, `sudo docker ps -a`.\",\n            \"dashboard\": \"/d/homelab-raspberry/raspberry-pi\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-rpi-sous-tension\",\n          \"title\":
+    \"Sous-tension Raspberry Pi\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max(rpi_throttled{job=\\\"rpi-node\\\",
+    flag=\\\"under_voltage\\\", when=\\\"now\\\"})\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"Sous-tension sur raspb-home-01\",\n            \"description\": \"L'alimentation
+    ne fournit pas assez (vcgencmd get_throttled) : risque de corruption de la carte
+    SD. Changer l'alim (5,1 V / 2,5 A) ou le câble USB.\",\n            \"dashboard\":
+    \"/d/homelab-raspberry/raspberry-pi\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-rpi-throttling\",\n
+    \         \"title\": \"Raspberry Pi bridé (température)\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max(rpi_throttled{job=\\\"rpi-node\\\",
+    flag=~\\\"throttled|soft_temp_limit\\\", when=\\\"now\\\"})\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"15m\",\n          \"annotations\": {\n            \"summary\":
+    \"raspb-home-01 bride son CPU\",\n            \"description\": \"Le firmware limite
+    la fréquence (limite thermique). Vérifier la ventilation / ajouter un dissipateur.\",\n
+    \           \"dashboard\": \"/d/homelab-raspberry/raspberry-pi\"\n          },\n
+    \         \"labels\": {\n            \"severity\": \"warning\",\n            \"team\":
+    \"homelab\"\n          },\n          \"isPaused\": false\n        },\n        {\n
+    \         \"uid\": \"hl-rpi-temperature\",\n          \"title\": \"Raspberry Pi
+    trop chaud\",\n          \"condition\": \"C\",\n          \"data\": [\n            {\n
+    \             \"refId\": \"A\",\n              \"relativeTimeRange\": {\n                \"from\":
+    600,\n                \"to\": 0\n              },\n              \"datasourceUid\":
+    \"prometheus\",\n              \"model\": {\n                \"refId\": \"A\",\n
+    \               \"expr\": \"max(node_hwmon_temp_celsius{job=\\\"rpi-node\\\",
+    chip=\\\"thermal_thermal_zone0\\\"})\",\n                \"instant\": true,\n
+    \               \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        75\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"10m\",\n          \"annotations\": {\n            \"summary\":
+    \"CPU de raspb-home-01 au-dessus de 75 °C\",\n            \"description\": \"Le
+    Pi 3B+ bride à 60 °C (soft limit) puis 80 °C. Vérifier la ventilation du boîtier.\",\n
+    \           \"dashboard\": \"/d/homelab-raspberry/raspberry-pi\"\n          },\n
+    \         \"labels\": {\n            \"severity\": \"warning\",\n            \"team\":
+    \"homelab\"\n          },\n          \"isPaused\": false\n        },\n        {\n
+    \         \"uid\": \"hl-rpi-memoire\",\n          \"title\": \"Mémoire Raspberry
+    Pi saturée\",\n          \"condition\": \"C\",\n          \"data\": [\n            {\n
+    \             \"refId\": \"A\",\n              \"relativeTimeRange\": {\n                \"from\":
+    600,\n                \"to\": 0\n              },\n              \"datasourceUid\":
+    \"prometheus\",\n              \"model\": {\n                \"refId\": \"A\",\n
+    \               \"expr\": \"max(node_memory_MemAvailable_bytes{job=\\\"rpi-node\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        83886080\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"10m\",\n          \"annotations\": {\n            \"summary\": \"Moins de 80
+    Mio de RAM disponibles sur raspb-home-01\",\n            \"description\": \"1
+    Go pour Home Assistant + Docker : earlyoom va tuer des process (SIGTERM). `ps
+    -eo rss,comm --sort=-rss | head` ; voir les intégrations HA gourmandes.\",\n            \"dashboard\":
+    \"/d/homelab-raspberry/raspberry-pi\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-rpi-carte-sd\",\n
+    \         \"title\": \"Carte SD du Raspberry Pi > 85 %\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"1 - max(node_filesystem_avail_bytes{job=\\\"rpi-node\\\",
+    mountpoint=\\\"/\\\"}) / max(node_filesystem_size_bytes{job=\\\"rpi-node\\\",
+    mountpoint=\\\"/\\\"})\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"gt\",\n
+    \                     \"params\": [\n                        0.85\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"30m\",\n          \"annotations\": {\n            \"summary\":
+    \"Carte SD de raspb-home-01 remplie à plus de 85 %\",\n            \"description\":
+    \"Base recorder Home Assistant, images Docker, journaux. `sudo docker system prune`,
+    purge du recorder HA, `journalctl --vacuum-size=200M`.\",\n            \"dashboard\":
+    \"/d/homelab-raspberry/raspberry-pi\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        }\n      ]\n    }\n  ]\n}"
 kind: ConfigMap
 metadata:
   labels:
