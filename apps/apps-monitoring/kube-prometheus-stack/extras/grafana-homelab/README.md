@@ -9,8 +9,10 @@ Dashboards et alerting du dossier Grafana **Homelab**, provisionnés par les sid
 | `dashboard-cluster-talos.yaml` | Dashboard *Cluster Talos* (`homelab-cluster-talos`) | idem |
 | `dashboard-proxmox.yaml` | Dashboard *Proxmox* (`homelab-proxmox`) : nœuds, VM, stockages, SMART/températures de pve01/pve02 | idem |
 | `dashboard-raspberry.yaml` | Dashboard *Raspberry Pi* (`homelab-raspberry`) : raspb-home-01 (Home Assistant), sous-tension, température, carte SD | idem |
-| `alerting-homelab.yaml` | 30 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
+| `dashboard-nas.yaml` | Dashboard *NAS Asustor* (`homelab-nas`) : RAID, SMART/températures des disques, volume1, Garage (S3) | idem |
+| `alerting-homelab.yaml` | 39 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
 | `grafana-discord-webhook-sealed.yaml` | SealedSecret du webhook Discord (à créer, voir ci-dessous) | env `DISCORD_WEBHOOK_URL` |
+| `garage-metrics-token-sealed.yaml` | SealedSecret du `metrics_token` de Garage (scrape `/metrics`) | `prometheusSpec.secrets` → `/etc/prometheus/secrets/garage-metrics-token/token` |
 
 > Les fichiers `.md` et `.sh` sont ignorés par Argo CD (source `directory`, seuls les YAML/JSON sont appliqués).
 
@@ -32,7 +34,7 @@ Une fois provisionnés, ces objets sont **en lecture seule** dans l'UI Grafana.
 1. Dans Grafana : *Save as* une copie (ou éditer l'alerte en copie), ajuster.
 2. Mettre à jour la ressource source (uid identique), puis régénérer les ConfigMaps :
    ```bash
-   GRAFANA_TOKEN=<token SA> ./export.sh   # exporte homelab-apps, homelab-cluster-talos, homelab-proxmox, homelab-raspberry et les règles du dossier
+   GRAFANA_TOKEN=<token SA> ./export.sh   # exporte les dashboards Homelab, homelab-raspberry et les règles du dossier
    ```
 3. Supprimer la copie de travail dans Grafana, commit, push : Argo CD synchronise, les sidecars rechargent Grafana.
 
@@ -79,3 +81,50 @@ Côté Pi (hors GitOps) :
 | `prometheus-node-exporter` (Debian) | métriques système + systemd (`docker.service`) |
 | `prometheus` (Debian 2.42) en mode agent | `/etc/default/prometheus` (`--enable-feature=agent`), `/etc/prometheus/prometheus.yml`, CA `/etc/prometheus/wheezy-ca.crt` (« Kubernetes Ingress », expire 02/2027) |
 | `rpi-throttled-textfile.timer` | `vcgencmd get_throttled` → `rpi_throttled{flag,when}` (sous-tension, bridage) |
+
+## NAS Asustor (AS6302T, 192.168.1.88)
+
+ADM 5 (pas de paquet node-exporter, pas de root en SSH) : les exporters tournent en conteneurs, déployés
+avec Portainer CE (App Central d'ADM). Trois jobs Prometheus dans les values :
+
+| Job | Source | Contenu |
+|---|---|---|
+| `nas-node` | conteneur `node-exporter`, `:9100` | CPU/RAM, `/volume1`, RAID (`node_md_*`, md1 = données, md0/md126 = système/swap), I/O, températures CPU |
+| `nas-smartctl` | conteneur `smartctl-exporter` (privilégié), `:9633`, scrape toutes les 2 min | SMART des 2 WD Red (statut, température, secteurs réalloués/en attente, CRC) |
+| `garage` | API admin de Garage (stack `GarageFS`), `:3903` | santé du cluster, requêtes/erreurs/latence S3, resync des blocs. Bearer `metrics_token` (SealedSecret ci-dessus) |
+
+Stack Portainer **monitoring** (Stacks > Add stack > Web editor) :
+
+```yaml
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=:9100
+    volumes:
+      - /:/host:ro
+
+  smartctl-exporter:
+    image: prometheuscommunity/smartctl-exporter:v0.13.0
+    container_name: smartctl-exporter
+    restart: unless-stopped
+    privileged: true
+    user: root
+    ports:
+      - "9633:9633"
+```
+
+Le `metrics_token` vient de `/volume1/Docker/GarageFS/garage.toml` (section `[admin]`). S'il change, resceller :
+
+```bash
+ssh backupserveur.wallaby-marlin.ts.net "grep -E '^metrics_token' /volume1/Docker/GarageFS/garage.toml | cut -d'\"' -f2 | tr -d '\n'" \
+| kubectl create secret generic garage-metrics-token -n observability --from-file=token=/dev/stdin --dry-run=client -o yaml \
+| kubeseal --controller-namespace kube-system --controller-name sealed-secrets -o yaml > garage-metrics-token-sealed.yaml
+```
+
+Si le pare-feu d'ADM est actif (Services > Pare-feu), autoriser 9100 et 9633 depuis les nœuds du cluster.

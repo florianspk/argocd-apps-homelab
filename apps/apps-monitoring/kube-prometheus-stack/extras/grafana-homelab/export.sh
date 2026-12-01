@@ -27,6 +27,7 @@ dashboard homelab-apps          apps-overview.json  grafana-dashboard-homelab-ap
 dashboard homelab-cluster-talos cluster-talos.json  grafana-dashboard-homelab-cluster-talos dashboard-cluster-talos.yaml
 dashboard homelab-proxmox       proxmox.json        grafana-dashboard-homelab-proxmox       dashboard-proxmox.yaml
 dashboard homelab-raspberry     raspberry-pi.json   grafana-dashboard-homelab-raspberry     dashboard-raspberry.yaml
+dashboard homelab-nas           nas.json            grafana-dashboard-homelab-nas           dashboard-nas.yaml
 
 api "/api/v1/provisioning/alert-rules/export?folderUid=homelab&format=json" > "$tmp/homelab-rules.json"
 yq -r '.data."homelab-notifications.json"' < alerting-homelab.yaml > "$tmp/homelab-notifications.json"
