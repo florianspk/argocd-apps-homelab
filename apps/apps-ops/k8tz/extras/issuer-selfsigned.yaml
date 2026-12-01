@@ -1,0 +1,10 @@
+# Issuer auto-signé pour le certificat du webhook k8tz (k8tz.k8tz.svc).
+# Remplace le genSelfSignedCert du chart, qui régénérait le cert à chaque
+# rendu Helm et faisait resync l'app en boucle.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: k8tz-selfsigned
+  namespace: k8tz
+spec:
+  selfSigned: {}
