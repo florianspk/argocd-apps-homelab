@@ -1,0 +1,15 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: garage-metrics-token
+  namespace: observability
+spec:
+  encryptedData:
+    token: AgB3ZLjmZD66U3To/TMd4TVRHmQS55q81n5B32gJ9vItkbdpLwvKmpgJvdhMSFZlvsLBcEOKW+A+74OQCkwemRbj/f7hH9L5QXI4i258+n6dKk8Wl4eGWZnxBwNu8kXFPECPfwXgmYASykiSl5EjNcugIez3YRNi3OXdubZ1Plf0yQBMDyWQqGQQTCU1AbczAgpv/Qfzm2vF/soxBtUlI0PG01RfW1oQaRqXlrB3IxebprmOsJYyBA4eaNen9nLzbv9kAtQOrrCbtk3BgGBbEVhN9fBdO4lcw/4VzV8s6ajGeMihWR7VcCB2HKM5n7ohxGjr5UxK04EL3jy1KYG6NsTAnUtiS3FGL5+m4m0sBZPlNXEv4sxHYsniedpStBnQoDyB5u6mXJ+hUg7Z1fAybgNLTWx0mUWsmkpvdwOw4aM3H5EbGvpy80pYFhkivqQLW+yOUWfT7YXTeFaPYjsP5lLj6ohRHRP18d6aivf4bLBWY38iXRzB8qJWIzrQM9w7lFFwzQAaUIrZR0P+fgBxQa/YNkVyF/jMbjhzieJksyT/7D5ytQVtV0wvvaYxpWRa3fcLzSCIPaAh2Fc8HBsvL7OIW9tULYdixuYp/5MOHJCPQx3nMw8Z9F7srxumWkJiL9p6kckF1lzuMv/6lE+8WuWvnbuLoRMktzxgJ6FgTMh8MhRlFI7HpACKhGeSJrrxbGC+rFuDsB8qafzconO7z8UdghtFKw==
+  template:
+    metadata:
+      creationTimestamp: null
+      name: garage-metrics-token
+      namespace: observability
+

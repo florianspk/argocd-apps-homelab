@@ -39,7 +39,7 @@ data:
     \             \"receiver\": \"discord\",\n              \"object_matchers\": [\n
     \               [\n                  \"severity\",\n                  \"=\",\n
     \                 \"warning\"\n                ]\n              ]\n            }\n
-    \         ]\n        }\n      ]\n    }\n  ]\n}\n\n\n"
+    \         ]\n        }\n      ]\n    }\n  ]\n}\n\n\n\n"
   homelab-rules.json: "{\n  \"apiVersion\": 1,\n  \"groups\": [\n    {\n      \"orgId\":
     1,\n      \"name\": \"homelab-apps\",\n      \"folder\": \"Homelab\",\n      \"interval\":
     \"1m\",\n      \"rules\": [\n        {\n          \"uid\": \"hl-app-down\",\n
@@ -755,7 +755,213 @@ data:
     purge du recorder HA, `journalctl --vacuum-size=200M`.\",\n            \"dashboard\":
     \"/d/homelab-raspberry/raspberry-pi\"\n          },\n          \"labels\": {\n
     \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
-    \         \"isPaused\": false\n        }\n      ]\n    }\n  ]\n}"
+    \         \"isPaused\": false\n        }\n      ]\n    },\n    {\n      \"orgId\":
+    1,\n      \"name\": \"homelab-nas\",\n      \"folder\": \"Homelab\",\n      \"interval\":
+    \"1m\",\n      \"rules\": [\n        {\n          \"uid\": \"hl-nas-down\",\n
+    \         \"title\": \"NAS injoignable\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max(up{job=\\\"nas-node\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        1\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"5m\",\n          \"annotations\": {\n            \"summary\": \"Le NAS Asustor
+    ne répond plus\",\n            \"description\": \"node-exporter du NAS (192.168.1.88:9100)
+    injoignable depuis 5 min. Garage (S3) et les sauvegardes sont probablement indisponibles
+    aussi. Vérifier que le NAS est allumé (ADM accessible ?), puis la stack Portainer
+    « monitoring » (conteneur node-exporter arrêté ?).\",\n            \"dashboard\":
+    \"/d/homelab-nas/nas-asustor\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"critical\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-nas-raid-degrade\",\n          \"title\":
+    \"RAID du NAS dégradé\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum by (device)
+    (node_md_disks_required{job=\\\"nas-node\\\"}) - sum by (device) (node_md_disks{job=\\\"nas-node\\\",
+    state=\\\"active\\\"})\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"gt\",\n
+    \                     \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"2m\",\n          \"annotations\": {\n            \"summary\":
+    \"Grappe {{ $labels.device }} du NAS dégradée\",\n            \"description\":
+    \"Un disque est sorti de la grappe RAID1 {{ $labels.device }} : plus aucune redondance,
+    la panne du second disque = perte des données. Identifier le disque (ADM > Stockage,
+    tableau SMART du dashboard), vérifier la sauvegarde, remplacer le disque ; la
+    reconstruction démarre seule.\",\n            \"dashboard\": \"/d/homelab-nas/nas-asustor\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-nas-smart-ko\",\n          \"title\":
+    \"Disque du NAS en échec SMART\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"min by (device,
+    model_name) (smartctl_device_smart_status{job=\\\"nas-smartctl\\\"})\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"lt\",\n                      \"params\": [\n                        1\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"Disque {{ $labels.device }} ({{ $labels.model_name }}) : SMART en échec\",\n
+    \           \"description\": \"L'auto-diagnostic SMART du disque prédit une panne.
+    Vérifier la sauvegarde puis remplacer le disque au plus vite (RAID1 : une seule
+    copie restante si l'autre lâche).\",\n            \"dashboard\": \"/d/homelab-nas/nas-asustor\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-nas-secteurs\",\n          \"title\":
+    \"Secteurs défectueux en hausse sur le NAS\",\n          \"condition\": \"C\",\n
+    \         \"data\": [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 86400,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max by (device,
+    attribute_name) (delta(smartctl_device_attribute{job=\\\"nas-smartctl\\\", attribute_name=~\\\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable\\\",
+    attribute_value_type=\\\"raw\\\"}[1d]))\",\n                \"instant\": true,\n
+    \               \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"0s\",\n          \"annotations\": {\n            \"summary\":
+    \"{{ $labels.device }} : {{ $labels.attribute_name }} augmente\",\n            \"description\":
+    \"Le disque a découvert de nouveaux secteurs défectueux dans les dernières 24
+    h : il se dégrade. Commander un disque de remplacement ; si ça continue à grimper,
+    le remplacer sans attendre l'échec SMART.\",\n            \"dashboard\": \"/d/homelab-nas/nas-asustor\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-nas-disque-chaud\",\n          \"title\":
+    \"Disque du NAS trop chaud\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max by (device)
+    (smartctl_device_temperature{job=\\\"nas-smartctl\\\", temperature_type=\\\"current\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        50\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"30m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.device
+    }} à {{ printf \\\"%.0f\\\" $values.A.Value }} °C\",\n            \"description\":
+    \"Disque au-dessus de 50 °C depuis 30 min (WD Red : 65 °C max, mais la durée de
+    vie chute au-delà de 45-50 °C). Vérifier le ventilateur du NAS (ADM > Matériel)
+    et dépoussiérer.\",\n            \"dashboard\": \"/d/homelab-nas/nas-asustor\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-nas-volume-plein\",\n          \"title\":
+    \"Volume du NAS presque plein\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"100 * (1 - max(node_filesystem_avail_bytes{job=\\\"nas-node\\\",
+    mountpoint=\\\"/volume1\\\"}) / max(node_filesystem_size_bytes{job=\\\"nas-node\\\",
+    mountpoint=\\\"/volume1\\\"}))\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"gt\",\n
+    \                     \"params\": [\n                        85\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"30m\",\n          \"annotations\": {\n            \"summary\":
+    \"/volume1 du NAS à {{ printf \\\"%.0f\\\" $values.A.Value }} %\",\n            \"description\":
+    \"Le volume des données (Garage, Docker, sauvegardes) dépasse 85 %. Plein, Garage
+    refuse les écritures et les sauvegardes échouent. Purger (anciennes sauvegardes,
+    corbeille #Recycle, buckets Garage) ou agrandir.\",\n            \"dashboard\":
+    \"/d/homelab-nas/nas-asustor\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-garage-ko\",\n          \"title\":
+    \"Garage (S3) indisponible\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"min(cluster_healthy{job=\\\"garage\\\"})
+    or min(up{job=\\\"garage\\\"})\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"lt\",\n
+    \                     \"params\": [\n                        1\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"Garage (S3 du NAS) indisponible\",\n            \"description\": \"L'API admin
+    de Garage ne répond plus ou le cluster n'est pas sain : les apps du cluster qui
+    stockent sur Garage (S3 192.168.1.88:3900) échouent. Vérifier le conteneur garage
+    (Portainer, stack GarageFS) et `docker exec garage /garage status`.\",\n            \"dashboard\":
+    \"/d/homelab-nas/nas-asustor\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"critical\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-garage-5xx\",\n          \"title\":
+    \"Garage renvoie des erreurs 5xx\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 900,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum by (api_endpoint)
+    (increase(api_s3_error_counter{job=\\\"garage\\\", status_code=~\\\"5..\\\"}[15m]))\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"0s\",\n          \"annotations\": {\n            \"summary\": \"Garage : erreurs
+    5xx sur {{ $labels.api_endpoint }}\",\n            \"description\": \"Des requêtes
+    S3 échouent côté serveur (écriture refusée, disque plein, bloc illisible) : une
+    sauvegarde ou un upload d'une app a pu échouer. Regarder les logs du conteneur
+    garage (Portainer) et l'occupation de /volume1.\",\n            \"dashboard\":
+    \"/d/homelab-nas/nas-asustor\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-garage-blocs-erreur\",\n
+    \         \"title\": \"Blocs en erreur dans Garage\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max(block_resync_errored_blocks{job=\\\"garage\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"1h\",\n          \"annotations\": {\n            \"summary\": \"{{ printf \\\"%.0f\\\"
+    $values.A.Value }} bloc(s) Garage en erreur\",\n            \"description\": \"Garage
+    n'arrive pas à resynchroniser certains blocs (fichier manquant ou corrompu sur
+    le disque). `docker exec garage /garage block list-errors`, puis `garage repair
+    --yes blocks` ; un bloc perdu = objet S3 illisible.\",\n            \"dashboard\":
+    \"/d/homelab-nas/nas-asustor\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        }\n      ]\n    }\n  ]\n}\n"
 kind: ConfigMap
 metadata:
   labels:
