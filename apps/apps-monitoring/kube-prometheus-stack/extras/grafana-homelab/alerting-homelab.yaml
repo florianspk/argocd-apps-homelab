@@ -40,620 +40,319 @@ data:
     \               [\n                  \"severity\",\n                  \"=\",\n
     \                 \"warning\"\n                ]\n              ]\n            }\n
     \         ]\n        }\n      ]\n    }\n  ]\n}"
-  homelab-rules.json: |-
-    {
-      "apiVersion": 1,
-      "groups": [
-        {
-          "orgId": 1,
-          "name": "homelab-apps",
-          "folder": "Homelab",
-          "interval": "1m",
-          "rules": [
-            {
-              "uid": "hl-app-down",
-              "title": "App down",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "(sum by (namespace, workload) (label_replace(kube_deployment_spec_replicas{namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}, \"workload\", \"$1\", \"deployment\", \"(.*)\")) > 0 and sum by (namespace, workload) (label_replace(kube_deployment_status_replicas_available{namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}, \"workload\", \"$1\", \"deployment\", \"(.*)\")) == 0) or (sum by (namespace, workload) (label_replace(kube_statefulset_replicas{namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}, \"workload\", \"$1\", \"statefulset\", \"(.*)\")) > 0 and sum by (namespace, workload) (label_replace(kube_statefulset_status_replicas_ready{namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}, \"workload\", \"$1\", \"statefulset\", \"(.*)\")) == 0)",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "gt",
-                          "params": [
-                            0
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "5m",
-              "annotations": {
-                "summary": "{{ $labels.namespace }}/{{ $labels.workload }} est down",
-                "description": "Aucun replica disponible depuis 5 min pour {{ $labels.namespace }}/{{ $labels.workload }}. kubectl -n {{ $labels.namespace }} describe pod / logs.",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "critical",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-taux-de-5xx-lev",
-              "title": "Taux de 5xx élevé",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 900,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "((sum by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total{code=~\"5..\"}[10m]), \"namespace\", \"$1\", \"service\", \"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\"), \"svc\", \"$2\", \"service\", \"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\")) or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\"kube-system/cilium-ingress/.+\", envoy_response_code=~\"5..\"}[10m]), \"namespace\", \"$1\", \"envoy_cluster_name\", \"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\"), \"svc\", \"$2\", \"envoy_cluster_name\", \"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\"))) / (sum by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total[10m]), \"namespace\", \"$1\", \"service\", \"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\"), \"svc\", \"$2\", \"service\", \"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\")) or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\"kube-system/cilium-ingress/.+\"}[10m]), \"namespace\", \"$1\", \"envoy_cluster_name\", \"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\"), \"svc\", \"$2\", \"envoy_cluster_name\", \"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\")))) and on (namespace, svc) ((sum by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total[10m]), \"namespace\", \"$1\", \"service\", \"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\"), \"svc\", \"$2\", \"service\", \"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\")) or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\"kube-system/cilium-ingress/.+\"}[10m]), \"namespace\", \"$1\", \"envoy_cluster_name\", \"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\"), \"svc\", \"$2\", \"envoy_cluster_name\", \"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\"))) > 0.02)",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "gt",
-                          "params": [
-                            0.05
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "10m",
-              "annotations": {
-                "summary": "{{ $labels.namespace }}/{{ $labels.svc }} : {{ humanizePercentage $values.A.Value }} de 5xx",
-                "description": "Plus de 5 % de réponses 5xx sur 10 min (trafic > ~1 req/min) via l'ingress pour {{ $labels.namespace }}/{{ $labels.svc }}. Voir dashboard Apps overview > Logs.",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-crashloopbackoff",
-              "title": "CrashLoopBackOff",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{reason=\"CrashLoopBackOff\", namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}[5m]))",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "gt",
-                          "params": [
-                            0
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "10m",
-              "annotations": {
-                "summary": "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) en CrashLoopBackOff",
-                "description": "Le conteneur redémarre en boucle depuis 10 min. kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} -c {{ $labels.container }} --previous",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-oomkilled",
-              "title": "OOMKilled",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 900,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}[15m])) > 0 and on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason=\"OOMKilled\", namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}) == 1",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "gt",
-                          "params": [
-                            0
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "1m",
-              "annotations": {
-                "summary": "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) OOMKilled",
-                "description": "Le conteneur a été tué pour dépassement de sa limit mémoire dans les 15 dernières minutes. Augmenter la limit ou investiguer la conso.",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-mmoire-90-de-la-limit",
-              "title": "Mémoire > 90 % de la limit",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "max by (namespace, pod, container) (container_memory_working_set_bytes{namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\", container!=\"\", container!=\"POD\"}) / max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\", namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"})",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "gt",
-                          "params": [
-                            0.9
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "15m",
-              "annotations": {
-                "summary": "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) à {{ humanizePercentage $values.A.Value }} de sa limit mémoire",
-                "description": "Working set > 90 % de la limit depuis 15 min : OOMKill probable. Augmenter la limit ou investiguer.",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            }
-          ]
-        },
-        {
-          "orgId": 1,
-          "name": "homelab-cluster",
-          "folder": "Homelab",
-          "interval": "1m",
-          "rules": [
-            {
-              "uid": "hl-pvc-plein-dans-moins-de-24-h",
-              "title": "PVC plein dans moins de 24 h",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "max by (namespace, persistentvolumeclaim) (predict_linear(kubelet_volume_stats_available_bytes[6h], 86400)) < 0 and on (namespace, persistentvolumeclaim) max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes) < 0.25",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "lt",
-                          "params": [
-                            0
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "30m",
-              "annotations": {
-                "summary": "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} plein dans < 24 h",
-                "description": "La tendance sur 6 h prédit un volume plein sous 24 h (et il reste < 25 % libre). Agrandir le PVC (SC LINSTOR extensibles) ou nettoyer.",
-                "dashboard": "/d/homelab-cluster-talos/cluster-talos"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-disque-node-plein-dans-moins-d",
-              "title": "Disque node plein dans moins de 24 h",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "max by (instance) (predict_linear(node_filesystem_avail_bytes{mountpoint=\"/var\"}[6h], 86400)) < 0 and on (instance) max by (instance) (node_filesystem_avail_bytes{mountpoint=\"/var\"} / node_filesystem_size_bytes{mountpoint=\"/var\"}) < 0.25",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "lt",
-                          "params": [
-                            0
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "30m",
-              "annotations": {
-                "summary": "/var sur {{ $labels.instance }} plein dans < 24 h",
-                "description": "Partition EPHEMERAL Talos en train de se remplir (images, logs, emptyDir — dont Prometheus). talosctl -n <ip> usage /var ; nettoyer images inutilisées.",
-                "dashboard": "/d/homelab-cluster-talos/cluster-talos"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-node-notready",
-              "title": "Node NotReady",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "max by (node) (kube_node_status_condition{condition=\"Ready\", status=\"true\"})",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "lt",
-                          "params": [
-                            1
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "Alerting",
-              "execErrState": "Error",
-              "for": "5m",
-              "annotations": {
-                "summary": "Node {{ $labels.node }} NotReady",
-                "description": "Le node {{ $labels.node }} n'est plus Ready depuis 5 min. talosctl -n <ip> health / services / dmesg.",
-                "dashboard": "/d/homelab-cluster-talos/cluster-talos"
-              },
-              "labels": {
-                "severity": "critical",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-certificat-expire-dans-moins-d",
-              "title": "Certificat expire dans moins de 14 j",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "prometheus",
-                  "model": {
-                    "refId": "A",
-                    "expr": "min by (namespace, name) ((certmanager_certificate_expiration_timestamp_seconds - time()) / 86400)",
-                    "instant": true,
-                    "range": false
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "lt",
-                          "params": [
-                            14
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "1h",
-              "annotations": {
-                "summary": "Certificat {{ $labels.namespace }}/{{ $labels.name }} expire dans {{ printf \"%.0f\" $values.A.Value }} j",
-                "description": "cert-manager n'a pas renouvelé le certificat. kubectl -n {{ $labels.namespace }} describe certificate {{ $labels.name }} ; vérifier certificaterequest et logs cert-manager.",
-                "dashboard": "/d/homelab-cluster-talos/cluster-talos"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            }
-          ]
-        },
-        {
-          "orgId": 1,
-          "name": "homelab-logs",
-          "folder": "Homelab",
-          "interval": "5m",
-          "rules": [
-            {
-              "uid": "hl-pic-d-erreurs-dans-les-logs",
-              "title": "Pic d'erreurs dans les logs",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 600,
-                    "to": 0
-                  },
-                  "datasourceUid": "P8E80F9AEF21F6940",
-                  "model": {
-                    "refId": "A",
-                    "expr": "sum by (namespace) (count_over_time({namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"} | detected_level=~\"error|fatal|critical\" [10m]))",
-                    "queryType": "instant"
-                  }
-                },
-                {
-                  "refId": "B",
-                  "relativeTimeRange": {
-                    "from": 22200,
-                    "to": 0
-                  },
-                  "datasourceUid": "P8E80F9AEF21F6940",
-                  "model": {
-                    "refId": "B",
-                    "expr": "sum by (namespace) (count_over_time({namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"} | detected_level=~\"error|fatal|critical\" [6h] offset 10m)) / 36",
-                    "queryType": "instant"
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "math",
-                    "expression": "$A > 20 && $A > 3 * $B"
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "10m",
-              "annotations": {
-                "summary": "Pic d'erreurs dans {{ $labels.namespace }} : {{ $values.A.Value }} erreurs / 10 min",
-                "description": "Plus de 20 lignes error/fatal en 10 min et plus de 3× la moyenne des 6 h précédentes. Voir Apps overview > Logs (niveau = error).",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            },
-            {
-              "uid": "hl-app-n-envoie-plus-de-logs",
-              "title": "App n'envoie plus de logs",
-              "condition": "C",
-              "data": [
-                {
-                  "refId": "A",
-                  "relativeTimeRange": {
-                    "from": 9000,
-                    "to": 0
-                  },
-                  "datasourceUid": "P8E80F9AEF21F6940",
-                  "model": {
-                    "refId": "A",
-                    "expr": "(sum by (namespace, app) (count_over_time({namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}[2h] offset 30m)) > 100) unless sum by (namespace, app) (count_over_time({namespace=~\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\"}[30m]))",
-                    "queryType": "instant"
-                  }
-                },
-                {
-                  "refId": "C",
-                  "datasourceUid": "__expr__",
-                  "model": {
-                    "refId": "C",
-                    "type": "threshold",
-                    "expression": "A",
-                    "conditions": [
-                      {
-                        "evaluator": {
-                          "type": "gt",
-                          "params": [
-                            0
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "noDataState": "OK",
-              "execErrState": "Error",
-              "for": "15m",
-              "annotations": {
-                "summary": "{{ $labels.namespace }}/{{ $labels.app }} n'envoie plus de logs",
-                "description": "Ce workload produisait > 100 lignes / 2 h mais rien depuis 30 min : app figée, scalée à 0, ou collecte Alloy cassée.",
-                "dashboard": "/d/homelab-apps/apps-overview"
-              },
-              "labels": {
-                "severity": "warning",
-                "team": "homelab"
-              },
-              "isPaused": false
-            }
-          ]
-        }
-      ]
-    }
+  homelab-rules.json: "{\n  \"apiVersion\": 1,\n  \"groups\": [\n    {\n      \"orgId\":
+    1,\n      \"name\": \"homelab-apps\",\n      \"folder\": \"Homelab\",\n      \"interval\":
+    \"1m\",\n      \"rules\": [\n        {\n          \"uid\": \"hl-app-down\",\n
+    \         \"title\": \"App down\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"(sum by (namespace,
+    workload) (label_replace(kube_deployment_spec_replicas{namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"},
+    \\\"workload\\\", \\\"$1\\\", \\\"deployment\\\", \\\"(.*)\\\")) > 0 and sum by
+    (namespace, workload) (label_replace(kube_deployment_status_replicas_available{namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"},
+    \\\"workload\\\", \\\"$1\\\", \\\"deployment\\\", \\\"(.*)\\\")) == 0) or (sum
+    by (namespace, workload) (label_replace(kube_statefulset_replicas{namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"},
+    \\\"workload\\\", \\\"$1\\\", \\\"statefulset\\\", \\\"(.*)\\\")) > 0 and sum
+    by (namespace, workload) (label_replace(kube_statefulset_status_replicas_ready{namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"},
+    \\\"workload\\\", \\\"$1\\\", \\\"statefulset\\\", \\\"(.*)\\\")) == 0)\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"{{ $labels.namespace }}/{{ $labels.workload }} est down\",\n            \"description\":
+    \"Aucun replica disponible depuis 5 min pour {{ $labels.namespace }}/{{ $labels.workload
+    }}. kubectl -n {{ $labels.namespace }} describe pod / logs.\",\n            \"dashboard\":
+    \"/d/homelab-apps/apps-overview\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"critical\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-taux-de-5xx-lev\",\n          \"title\":
+    \"Taux de 5xx élevé\",\n          \"condition\": \"C\",\n          \"data\": [\n
+    \           {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 900,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"((sum by (namespace,
+    svc) (label_replace(label_replace(rate(traefik_service_requests_total{code=~\\\"5..\\\"}[10m]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"))
+    or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\\\"kube-system/cilium-ingress/.+\\\",
+    envoy_response_code=~\\\"5..\\\"}[10m]), \\\"namespace\\\", \\\"$1\\\", \\\"envoy_cluster_name\\\",
+    \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"), \\\"svc\\\", \\\"$2\\\",
+    \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\")))
+    / (sum by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total[10m]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"))
+    or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\\\"kube-system/cilium-ingress/.+\\\"}[10m]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"))))
+    and on (namespace, svc) ((sum by (namespace, svc) (label_replace(label_replace(rate(traefik_service_requests_total[10m]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"service\\\", \\\"(personal-portfolio|wheezy-blog|tetris-webapp|cloudflare-tunnel|cert-manager|kube-system|[a-z0-9]+)-(.+)-[^-]+@kubernetes\\\"))
+    or sum by (namespace, svc) (label_replace(label_replace(rate(envoy_cluster_upstream_rq{envoy_cluster_name=~\\\"kube-system/cilium-ingress/.+\\\"}[10m]),
+    \\\"namespace\\\", \\\"$1\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\"),
+    \\\"svc\\\", \\\"$2\\\", \\\"envoy_cluster_name\\\", \\\"kube-system/cilium-ingress/([^_]+)_(.+)_[^_]+\\\")))
+    > 0.02)\",\n                \"instant\": true,\n                \"range\": false\n
+    \             }\n            },\n            {\n              \"refId\": \"C\",\n
+    \             \"datasourceUid\": \"__expr__\",\n              \"model\": {\n                \"refId\":
+    \"C\",\n                \"type\": \"threshold\",\n                \"expression\":
+    \"A\",\n                \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0.05\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"10m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
+    }}/{{ $labels.svc }} : {{ humanizePercentage $values.A.Value }} de 5xx\",\n            \"description\":
+    \"Plus de 5 % de réponses 5xx sur 10 min (trafic > ~1 req/min) via l'ingress pour
+    {{ $labels.namespace }}/{{ $labels.svc }}. Voir dashboard Apps overview > Logs.\",\n
+    \           \"dashboard\": \"/d/homelab-apps/apps-overview\"\n          },\n          \"labels\":
+    {\n            \"severity\": \"warning\",\n            \"team\": \"homelab\"\n
+    \         },\n          \"isPaused\": false\n        },\n        {\n          \"uid\":
+    \"hl-crashloopbackoff\",\n          \"title\": \"CrashLoopBackOff\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max by (namespace,
+    pod, container) (max_over_time(kube_pod_container_status_waiting_reason{reason=\\\"CrashLoopBackOff\\\",
+    namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}[5m]))\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"10m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
+    }}/{{ $labels.pod }} ({{ $labels.container }}) en CrashLoopBackOff\",\n            \"description\":
+    \"Le conteneur redémarre en boucle depuis 10 min. kubectl -n {{ $labels.namespace
+    }} logs {{ $labels.pod }} -c {{ $labels.container }} --previous\",\n            \"dashboard\":
+    \"/d/homelab-apps/apps-overview\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-oomkilled\",\n          \"title\":
+    \"OOMKilled\",\n          \"condition\": \"C\",\n          \"data\": [\n            {\n
+    \             \"refId\": \"A\",\n              \"relativeTimeRange\": {\n                \"from\":
+    900,\n                \"to\": 0\n              },\n              \"datasourceUid\":
+    \"prometheus\",\n              \"model\": {\n                \"refId\": \"A\",\n
+    \               \"expr\": \"sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}[15m]))
+    > 0 and on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason=\\\"OOMKilled\\\",
+    namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"})
+    == 1\",\n                \"instant\": true,\n                \"range\": false\n
+    \             }\n            },\n            {\n              \"refId\": \"C\",\n
+    \             \"datasourceUid\": \"__expr__\",\n              \"model\": {\n                \"refId\":
+    \"C\",\n                \"type\": \"threshold\",\n                \"expression\":
+    \"A\",\n                \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"1m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
+    }}/{{ $labels.pod }} ({{ $labels.container }}) OOMKilled\",\n            \"description\":
+    \"Le conteneur a été tué pour dépassement de sa limit mémoire dans les 15 dernières
+    minutes. Augmenter la limit ou investiguer la conso.\",\n            \"dashboard\":
+    \"/d/homelab-apps/apps-overview\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-mmoire-90-de-la-limit\",\n
+    \         \"title\": \"Mémoire > 90 % de la limit\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max by (namespace,
+    pod, container) (container_memory_working_set_bytes{namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\",
+    container!=\\\"\\\", container!=\\\"POD\\\"}) / max by (namespace, pod, container)
+    (kube_pod_container_resource_limits{resource=\\\"memory\\\", namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0.9\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"15m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
+    }}/{{ $labels.pod }} ({{ $labels.container }}) à {{ humanizePercentage $values.A.Value
+    }} de sa limit mémoire\",\n            \"description\": \"Working set > 90 % de
+    la limit depuis 15 min : OOMKill probable. Augmenter la limit ou investiguer.\",\n
+    \           \"dashboard\": \"/d/homelab-apps/apps-overview\"\n          },\n          \"labels\":
+    {\n            \"severity\": \"warning\",\n            \"team\": \"homelab\"\n
+    \         },\n          \"isPaused\": false\n        }\n      ]\n    },\n    {\n
+    \     \"orgId\": 1,\n      \"name\": \"homelab-cluster\",\n      \"folder\": \"Homelab\",\n
+    \     \"interval\": \"1m\",\n      \"rules\": [\n        {\n          \"uid\":
+    \"hl-pvc-plein-dans-moins-de-24-h\",\n          \"title\": \"PVC plein dans moins
+    de 24 h\",\n          \"condition\": \"C\",\n          \"data\": [\n            {\n
+    \             \"refId\": \"A\",\n              \"relativeTimeRange\": {\n                \"from\":
+    600,\n                \"to\": 0\n              },\n              \"datasourceUid\":
+    \"prometheus\",\n              \"model\": {\n                \"refId\": \"A\",\n
+    \               \"expr\": \"max by (namespace, persistentvolumeclaim) (predict_linear(kubelet_volume_stats_available_bytes[6h],
+    86400)) < 0 and on (namespace, persistentvolumeclaim) max by (namespace, persistentvolumeclaim)
+    (kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes) <
+    0.25\",\n                \"instant\": true,\n                \"range\": false\n
+    \             }\n            },\n            {\n              \"refId\": \"C\",\n
+    \             \"datasourceUid\": \"__expr__\",\n              \"model\": {\n                \"refId\":
+    \"C\",\n                \"type\": \"threshold\",\n                \"expression\":
+    \"A\",\n                \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        0\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"30m\",\n          \"annotations\": {\n            \"summary\": \"PVC {{ $labels.namespace
+    }}/{{ $labels.persistentvolumeclaim }} plein dans < 24 h\",\n            \"description\":
+    \"La tendance sur 6 h prédit un volume plein sous 24 h (et il reste < 25 % libre).
+    Agrandir le PVC (SC LINSTOR extensibles) ou nettoyer.\",\n            \"dashboard\":
+    \"/d/homelab-cluster-talos/cluster-talos\"\n          },\n          \"labels\":
+    {\n            \"severity\": \"warning\",\n            \"team\": \"homelab\"\n
+    \         },\n          \"isPaused\": false\n        },\n        {\n          \"uid\":
+    \"hl-disque-node-plein-dans-moins-d\",\n          \"title\": \"Disque node plein
+    dans moins de 24 h\",\n          \"condition\": \"C\",\n          \"data\": [\n
+    \           {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max by (instance)
+    (predict_linear(node_filesystem_avail_bytes{mountpoint=\\\"/var\\\"}[6h], 86400))
+    < 0 and on (instance) max by (instance) (node_filesystem_avail_bytes{mountpoint=\\\"/var\\\"}
+    / node_filesystem_size_bytes{mountpoint=\\\"/var\\\"}) < 0.25\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"lt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"30m\",\n          \"annotations\": {\n            \"summary\":
+    \"/var sur {{ $labels.instance }} plein dans < 24 h\",\n            \"description\":
+    \"Partition EPHEMERAL Talos en train de se remplir (images, logs, emptyDir — dont
+    Prometheus). talosctl -n <ip> usage /var ; nettoyer images inutilisées.\",\n            \"dashboard\":
+    \"/d/homelab-cluster-talos/cluster-talos\"\n          },\n          \"labels\":
+    {\n            \"severity\": \"warning\",\n            \"team\": \"homelab\"\n
+    \         },\n          \"isPaused\": false\n        },\n        {\n          \"uid\":
+    \"hl-node-notready\",\n          \"title\": \"Node NotReady\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max by (node)
+    (kube_node_status_condition{condition=\\\"Ready\\\", status=\\\"true\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        1\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"Alerting\",\n          \"execErrState\": \"Error\",\n
+    \         \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"Node {{ $labels.node }} NotReady\",\n            \"description\": \"Le node
+    {{ $labels.node }} n'est plus Ready depuis 5 min. talosctl -n <ip> health / services
+    / dmesg.\",\n            \"dashboard\": \"/d/homelab-cluster-talos/cluster-talos\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-certificat-expire-dans-moins-d\",\n
+    \         \"title\": \"Certificat expire dans moins de 14 j\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"min by (namespace,
+    name) ((certmanager_certificate_expiration_timestamp_seconds - time()) / 86400)\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        14\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"1h\",\n          \"annotations\": {\n            \"summary\": \"Certificat {{
+    $labels.namespace }}/{{ $labels.name }} expire dans {{ printf \\\"%.0f\\\" $values.A.Value
+    }} j\",\n            \"description\": \"cert-manager n'a pas renouvelé le certificat.
+    kubectl -n {{ $labels.namespace }} describe certificate {{ $labels.name }} ; vérifier
+    certificaterequest et logs cert-manager.\",\n            \"dashboard\": \"/d/homelab-cluster-talos/cluster-talos\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       }\n      ]\n    },\n    {\n      \"orgId\": 1,\n      \"name\": \"homelab-logs\",\n
+    \     \"folder\": \"Homelab\",\n      \"interval\": \"5m\",\n      \"rules\":
+    [\n        {\n          \"uid\": \"hl-pic-d-erreurs-dans-les-logs\",\n          \"title\":
+    \"Pic d'erreurs dans les logs\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"P8E80F9AEF21F6940\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"sum by (namespace)
+    (count_over_time({namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}
+    | detected_level=~\\\"error|fatal|critical\\\" [10m]))\",\n                \"queryType\":
+    \"instant\"\n              }\n            },\n            {\n              \"refId\":
+    \"B\",\n              \"relativeTimeRange\": {\n                \"from\": 22200,\n
+    \               \"to\": 0\n              },\n              \"datasourceUid\":
+    \"P8E80F9AEF21F6940\",\n              \"model\": {\n                \"refId\":
+    \"B\",\n                \"expr\": \"sum by (namespace) (count_over_time({namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}
+    | detected_level=~\\\"error|fatal|critical\\\" [6h] offset 10m)) / 36\",\n                \"queryType\":
+    \"instant\"\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"math\",\n                \"expression\":
+    \"$A > 20 && $A > 3 * $B\"\n              }\n            }\n          ],\n          \"noDataState\":
+    \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\": \"10m\",\n
+    \         \"annotations\": {\n            \"summary\": \"Pic d'erreurs dans {{
+    $labels.namespace }} : {{ $values.A.Value }} erreurs / 10 min\",\n            \"description\":
+    \"Plus de 20 lignes error/fatal en 10 min et plus de 3× la moyenne des 6 h précédentes.
+    Voir Apps overview > Logs (niveau = error).\",\n            \"dashboard\": \"/d/homelab-apps/apps-overview\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-app-n-envoie-plus-de-logs\",\n
+    \         \"title\": \"App n'envoie plus de logs\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 9000,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"P8E80F9AEF21F6940\",\n
+    \             \"model\": {\n                \"refId\": \"A\",\n                \"expr\":
+    \"(sum by (namespace, app) (count_over_time({namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}[2h]
+    offset 30m)) > 100) unless sum by (namespace, app) (count_over_time({namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}[30m]))\",\n
+    \               \"queryType\": \"instant\"\n              }\n            },\n
+    \           {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        0\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"15m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
+    }}/{{ $labels.app }} n'envoie plus de logs\",\n            \"description\": \"Ce
+    workload produisait > 100 lignes / 2 h mais rien depuis 30 min : app figée, scalée
+    à 0, ou collecte Alloy cassée.\",\n            \"dashboard\": \"/d/homelab-apps/apps-overview\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-attaque-en-cours\",\n          \"title\":
+    \"Attaque en cours\",\n          \"condition\": \"C\",\n          \"data\": [\n
+    \           {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"P8E80F9AEF21F6940\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"queryType\": \"instant\",\n
+    \               \"expr\": \"sum by (client_ip, host) (count_over_time({namespace=\\\"cloudflare-tunnel\\\",
+    container=\\\"traefik\\\"} | json client_ip=`[\\\"request_Cf-Connecting-Ip\\\"]`,
+    host=\\\"RequestHost\\\", status=\\\"DownstreamStatus\\\" | status=~\\\"4..\\\"
+    | client_ip!=\\\"\\\" [10m])) > 50\"\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"0s\",\n          \"annotations\": {\n            \"summary\":
+    \"Attaque en cours sur {{ $labels.host }} par {{ $labels.client_ip }}\",\n            \"description\":
+    \"{{ $labels.client_ip }} a fait {{ printf \\\"%.0f\\\" $values.A.Value }} requêtes
+    en erreur 4xx sur {{ $labels.host }} en 10 min (seuil : 50) : scan de chemins
+    sensibles (.env, .git, wp-login…) ou force brute. Les chemins visés sont dans
+    le lien \U0001F4CA (Explore). Pour bloquer : règle WAF Cloudflare sur cette IP.\",\n
+    \           \"dashboard\": \"/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22cloudflare-tunnel%5C%22%2C%20container%3D%5C%22traefik%5C%22%7D%20%7C%20json%20client_ip%3D%60%5B%5C%22request_Cf-Connecting-Ip%5C%22%5D%60%2C%20host%3D%5C%22RequestHost%5C%22%20%7C%20client_ip%3D%5C%22{{
+    $labels.client_ip }}%5C%22%20%7C%20line_format%20%60%7B%7B.DownstreamStatus%7D%7D%20%7B%7B.RequestMethod%7D%7D%20%7B%7B.RequestHost%7D%7D%7B%7B.RequestPath%7D%7D%60%22%2C%22queryType%22%3A%22range%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\",\n            \"type\": \"securite\"\n          },\n
+    \         \"isPaused\": false\n        }\n      ]\n    }\n  ]\n}"
 kind: ConfigMap
 metadata:
   labels:
