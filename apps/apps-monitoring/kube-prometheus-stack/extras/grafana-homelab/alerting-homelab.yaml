@@ -308,8 +308,8 @@ data:
     \             \"relativeTimeRange\": {\n                \"from\": 9000,\n                \"to\":
     0\n              },\n              \"datasourceUid\": \"P8E80F9AEF21F6940\",\n
     \             \"model\": {\n                \"refId\": \"A\",\n                \"expr\":
-    \"(sum by (namespace, app) (count_over_time({namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}[2h]
-    offset 30m)) > 100) unless sum by (namespace, app) (count_over_time({namespace=~\\\"authentik|cloudflare-tunnel|common|immich|nextcloud|personal-portfolio|podcast|quizify|servarr|tetris-webapp|tools|wheezy-blog\\\"}[30m]))\",\n
+    \"(sum by (namespace) (count_over_time({namespace=~\\\"authentik|common|immich|nextcloud|podcast|quizify|servarr|tetris-webapp|wheezy-blog\\\"}[2h]
+    offset 30m)) > 100) unless sum by (namespace) (count_over_time({namespace=~\\\"authentik|common|immich|nextcloud|podcast|quizify|servarr|tetris-webapp|wheezy-blog\\\"}[30m]))\",\n
     \               \"queryType\": \"instant\"\n              }\n            },\n
     \           {\n              \"refId\": \"C\",\n              \"datasourceUid\":
     \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
@@ -320,9 +320,9 @@ data:
     \                 }\n                ]\n              }\n            }\n          ],\n
     \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
     \"15m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
-    }}/{{ $labels.app }} n'envoie plus de logs\",\n            \"description\": \"Ce
+    }} n'envoie plus de logs\",\n            \"description\": \"Ce
     workload produisait > 100 lignes / 2 h mais rien depuis 30 min : app figée, scalée
-    à 0, ou collecte Alloy cassée.\",\n            \"dashboard\": \"/d/homelab-apps/apps-overview\"\n
+    à 0, ou collecte Alloy cassée. Namespaces dont les logs dépendent du trafic (personal-portfolio, tools, cloudflare-tunnel) exclus.\",\n            \"dashboard\": \"/d/homelab-apps/apps-overview\"\n
     \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
     \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
     \       },\n        {\n          \"uid\": \"hl-attaque-en-cours\",\n          \"title\":
