@@ -25,6 +25,7 @@ dashboard() { # uid fichier-json nom-configmap fichier-yaml
 
 dashboard homelab-apps          apps-overview.json  grafana-dashboard-homelab-apps          dashboard-apps-overview.yaml
 dashboard homelab-cluster-talos cluster-talos.json  grafana-dashboard-homelab-cluster-talos dashboard-cluster-talos.yaml
+dashboard homelab-proxmox       proxmox.json        grafana-dashboard-homelab-proxmox       dashboard-proxmox.yaml
 
 api "/api/v1/provisioning/alert-rules/export?folderUid=homelab&format=json" > "$tmp/homelab-rules.json"
 yq -r '.data."homelab-notifications.json"' < alerting-homelab.yaml > "$tmp/homelab-notifications.json"
