@@ -1,0 +1,15 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: grafana-mcp-sa-token
+  namespace: observability
+spec:
+  encryptedData:
+    token: AgCbmoB+xsqzoO3OoJJspEW6A2NzkFU50MGW1Qu80s8XdYn45G8MTaM855oXYJVL8Oqyg4qieuFyXRD6vBnq3BrW4fcDbkFw2sPDQNV0f6OYsI1dNXApns1qUVSkf4lzz37QmYuZ1fKoQipS50SoGyjegtEQHfqK69d+Nr9Ei4U/FMlUwlH13OPdKItJMvYZ5GhSxu9QcwkR+zJATcfeB/VihXe+AU45bOJ2gHxG+mU6TKW5jpSHrVB1C7pSBlAb/NM2Rp0vLtvyl2Rqg0io8/C9q+97rS3tSnmZfZhgr3uWgFBiGzc4GFXF1kI/fdWHw7Y2/Ox9HKr6BALgZYRrMEm+3kQPdvExgXOf5ocqpW+ztI2N4kuFh/uMSXNE+6mlDfoOZhAnSfgeqThY/oqvv53bXYscplZmas3t5yDZCecNd8xLUM+l+AZb0Gs4/JjRKX9yAc+jzp/Xr2Xc7Z9h5Uxw8stdtlIknSFM/a+hS2EZvNek5DvDRBQ0PJgYdiWxFXlcP3C+2T3cjzjbwW7nzgmNKNMd5Ija2w4Rln3wERvhW5l3zB9A7AE70q0Wuz6mFIra66fuS0JbJxVRpyfb3u8H9OOUVTnGF2nfoEcF4TYwfLIMRgmiz/seGfv3VkhHYm59ZQBttXCwhMi/W8DyU10WGGjI0uQEtqFqdA7ZSIYtXk42ypUE2u2E+UE86ugUgTM5YtWRoXm5pa0bfs5fT6BzRvtBvYnABqMPWPpr56pr4zrVZ7tTSzGpQqCOW2UE
+  template:
+    metadata:
+      creationTimestamp: null
+      name: grafana-mcp-sa-token
+      namespace: observability
+

@@ -9,6 +9,7 @@ Dashboards et alerting du dossier Grafana **Homelab**, provisionnés par les sid
 | `dashboard-cluster-talos.yaml` | Dashboard *Cluster Talos* (`homelab-cluster-talos`) | idem |
 | `alerting-homelab.yaml` | 11 règles d'alerte, contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
 | `grafana-discord-webhook-sealed.yaml` | SealedSecret du webhook Discord (à créer, voir ci-dessous) | env `DISCORD_WEBHOOK_URL` |
+| `grafana-mcp-sa-token-sealed.yaml` | SealedSecret `grafana-mcp-sa-token` (clé `token`) : token du service account `mcp` (Editor) utilisé par le MCP Grafana et `export.sh` | aucun pod, copie de sauvegarde |
 
 > Les fichiers `.md` et `.sh` sont ignorés par Argo CD (source `directory`, seuls les YAML/JSON sont appliqués).
 
@@ -21,6 +22,26 @@ kubectl create secret generic grafana-discord-webhook -n observability \
   --from-literal=url='https://discord.com/api/webhooks/XXX/YYY' --dry-run=client -o yaml \
 | kubeseal --controller-namespace kube-system --controller-name sealed-secrets -o yaml \
 > grafana-discord-webhook-sealed.yaml
+```
+
+## Token du service account MCP
+
+Le service account `mcp` vit dans la base Grafana (persistante sur le PVC `kube-prometheus-stack-grafana`) :
+Grafana ne sait pas provisionner de service account par fichier, et un token ne peut pas être réimporté
+avec une valeur choisie. Ce SealedSecret est donc une **sauvegarde du token**, pas un mécanisme de recréation.
+Si la base est perdue, recréer le service account dans l'UI, puis resceller le nouveau token :
+
+```bash
+kubectl create secret generic grafana-mcp-sa-token -n observability \
+  --from-literal=token='glsa_…' --dry-run=client -o yaml \
+| kubeseal --controller-namespace kube-system --controller-name sealed-secrets -o yaml \
+> grafana-mcp-sa-token-sealed.yaml
+```
+
+Relire le token (pour l'extension Grafana de Claude ou `export.sh`) :
+
+```bash
+kubectl -n observability get secret grafana-mcp-sa-token -o jsonpath='{.data.token}' | base64 -d
 ```
 
 ## Modifier un dashboard ou une alerte
