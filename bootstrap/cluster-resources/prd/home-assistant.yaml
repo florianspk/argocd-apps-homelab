@@ -1,0 +1,79 @@
+# Home Assistant tourne sur le Raspberry Pi raspb-home-01 (Docker, réseau host), sur un autre site :
+# joignable uniquement via Tailscale (100.120.96.91). Même principe que vaultwarden.yaml (Service sans
+# selector + EndpointSlice vers l'IP externe). Prérequis hors cluster :
+#   - pfSense : NAT sortant LAN -> interface Tailscale (sinon le Pi ne sait pas répondre à 172.31.1.x)
+#   - HA configuration.yaml : http.use_x_forwarded_for + trusted_proxies: [100.86.44.123] (IP Tailscale de pfSense)
+#   - DNS pfSense : home-assistant.wheezy.lab -> 172.31.1.51 (ingress Cilium)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: home-assistant-tls
+  namespace: tools
+spec:
+  commonName: Home Assistant
+  dnsNames:
+    - home-assistant.wheezy.lab
+  duration: 4320h
+  issuerRef:
+    kind: ClusterIssuer
+    name: ingress
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: home-assistant-tls
+  subject:
+    organizationalUnits:
+      - Kubernetes
+    organizations:
+      - wheezy.lab
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-assistant
+  namespace: tools
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8123
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: home-assistant
+  namespace: tools
+  labels:
+    kubernetes.io/service-name: home-assistant
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 8123
+endpoints:
+  - addresses:
+      - 100.120.96.91
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: home-assistant
+  namespace: tools
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - home-assistant.wheezy.lab
+      secretName: home-assistant-tls
+  rules:
+    - host: home-assistant.wheezy.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: home-assistant
+                port:
+                  number: 80
