@@ -48,6 +48,9 @@ ports:
 endpoints:
   - addresses:
       - 192.168.1.88
+    # Défaut ajouté par l'API (conditions: {}) : explicité pour qu'ArgoCD ne voie pas de diff
+    conditions:
+      ready: true
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
