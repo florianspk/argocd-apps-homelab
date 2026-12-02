@@ -961,7 +961,180 @@ data:
     --yes blocks` ; un bloc perdu = objet S3 illisible.\",\n            \"dashboard\":
     \"/d/homelab-nas/nas-asustor\"\n          },\n          \"labels\": {\n            \"severity\":
     \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
-    false\n        }\n      ]\n    }\n  ]\n}\n"
+    false\n        }\n      ]\n    },\n    {\n      \"orgId\": 1,\n      \"name\":
+    \"homelab-cloudflare\",\n      \"folder\": \"Homelab\",\n      \"interval\": \"1m\",\n
+    \     \"rules\": [\n        {\n          \"uid\": \"hl-cf-tunnel-down\",\n          \"title\":
+    \"Tunnel Cloudflare coupé\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum(cloudflared_tunnel_ha_connections)
+    or vector(0)\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"lt\",\n
+    \                     \"params\": [\n                        1\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"3m\",\n          \"annotations\": {\n            \"summary\":
+    \"Le tunnel Cloudflare n'a plus aucune connexion\",\n            \"description\":
+    \"Les sites publics sont coupés, ou Prometheus ne lit plus cloudflared. Vérifier
+    les pods du namespace cloudflare-tunnel et la connexion Internet.\",\n            \"dashboard\":
+    \"/d/homelab-cloudflare/cloudflare\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"critical\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-cf-tunnel-degrade\",\n
+    \         \"title\": \"Tunnel Cloudflare dégradé\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"sum(cloudflared_tunnel_ha_connections)\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        5\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"15m\",\n          \"annotations\": {\n            \"summary\": \"Le tunnel n'a
+    plus que {{ printf \\\"%.0f\\\" $values.A.Value }} connexion(s) sur 8\",\n            \"description\":
+    \"Un des deux pods cloudflared est probablement arrêté ou n'arrive pas à joindre
+    Cloudflare.\",\n            \"dashboard\": \"/d/homelab-cloudflare/cloudflare\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-cf-edge-52x\",\n          \"title\":
+    \"Cloudflare n'arrive pas à joindre le homelab\",\n          \"condition\": \"C\",\n
+    \         \"data\": [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum by (zone) (cloudflare_requests{window=\\\"1h\\\",status=~\\\"52.|530\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        5\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"5m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.zone
+    }} : Cloudflare n'arrive pas à joindre le homelab\",\n            \"description\":
+    \"{{ printf \\\"%.0f\\\" $values.A.Value }} erreurs 52x/530 sur la dernière heure.
+    Vérifier le tunnel puis Traefik.\",\n            \"dashboard\": \"/d/homelab-cloudflare/cloudflare\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-cf-5xx\",\n          \"title\":
+    \"Site public en erreur 5xx\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"(sum by (host)
+    (cloudflare_requests{window=\\\"1h\\\",status=~\\\"50.\\\"}) > 5) / on (host)
+    sum by (host) (cloudflare_requests{window=\\\"1h\\\"}) * 100\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        20\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"15m\",\n          \"annotations\": {\n            \"summary\":
+    \"{{ $labels.host }} répond trop souvent en erreur\",\n            \"description\":
+    \"{{ printf \\\"%.0f\\\" $values.A.Value }} % des requêtes de la dernière heure
+    en erreur 5xx. Vérifier l'application derrière ce nom.\",\n            \"dashboard\":
+    \"/d/homelab-cloudflare/cloudflare\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-cf-attaque\",\n
+    \         \"title\": \"Vague d'attaques bloquée\",\n          \"condition\": \"C\",\n
+    \         \"data\": [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum by (zone) (cloudflare_requests{window=\\\"1h\\\",action=~\\\"block|challenge|managed_challenge|jschallenge\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        200\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"5m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.zone
+    }} : vague d'attaques\",\n            \"description\": \"{{ printf \\\"%.0f\\\"
+    $values.A.Value }} requêtes bloquées ou vérifiées par Cloudflare sur la dernière
+    heure. Rien à faire si les sites répondent : voir les pays et les sites visés
+    sur le dashboard.\",\n            \"dashboard\": \"/d/homelab-cloudflare/cloudflare\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-cf-scan-404\",\n          \"title\":
+    \"Scan non bloqué\",\n          \"condition\": \"C\",\n          \"data\": [\n
+    \           {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum by (zone) (cloudflare_requests{window=\\\"1h\\\",status=\\\"404\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        300\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"5m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.zone
+    }} : scan non bloqué\",\n            \"description\": \"{{ printf \\\"%.0f\\\"
+    $values.A.Value }} erreurs 404 sur la dernière heure : des robots cherchent des
+    fichiers et passent le pare-feu. Regarder les chemins dans Cloudflare > Security
+    > Analytics et compléter la règle WAF.\",\n            \"dashboard\": \"/d/homelab-cloudflare/cloudflare\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"warning\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       },\n        {\n          \"uid\": \"hl-cf-pic-trafic\",\n          \"title\":
+    \"Pic de trafic anormal\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"sum by (zone) (cloudflare_requests{window=\\\"1h\\\"})\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        5000\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"5m\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.zone
+    }} : trafic anormal\",\n            \"description\": \"{{ printf \\\"%.0f\\\"
+    $values.A.Value }} requêtes sur la dernière heure, plus que sur une journée normale.
+    Possible DDoS : envisager le mode Under Attack dans Cloudflare.\",\n            \"dashboard\":
+    \"/d/homelab-cloudflare/cloudflare\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-cf-collecte\",\n
+    \         \"title\": \"Collecte Cloudflare en panne\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"min(cloudflare_zone_success)
+    or vector(0)\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"lt\",\n
+    \                     \"params\": [\n                        1\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"30m\",\n          \"annotations\": {\n            \"summary\":
+    \"Les métriques Cloudflare n'arrivent plus\",\n            \"description\": \"Les
+    alertes d'attaque sont aveugles. Voir les logs du pod cloudflare-exporter (namespace
+    observability) : token expiré ou API injoignable.\",\n            \"dashboard\":
+    \"/d/homelab-cloudflare/cloudflare\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        }\n      ]\n    }\n  ]\n}"
 kind: ConfigMap
 metadata:
   labels:
