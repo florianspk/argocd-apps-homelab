@@ -39,7 +39,7 @@ data:
     \             \"receiver\": \"discord\",\n              \"object_matchers\": [\n
     \               [\n                  \"severity\",\n                  \"=\",\n
     \                 \"warning\"\n                ]\n              ]\n            }\n
-    \         ]\n        }\n      ]\n    }\n  ]\n}\n\n\n\n"
+    \         ]\n        }\n      ]\n    }\n  ]\n}\n\n\n\n\n"
   homelab-rules.json: "{\n  \"apiVersion\": 1,\n  \"groups\": [\n    {\n      \"orgId\":
     1,\n      \"name\": \"homelab-apps\",\n      \"folder\": \"Homelab\",\n      \"interval\":
     \"1m\",\n      \"rules\": [\n        {\n          \"uid\": \"hl-app-down\",\n
@@ -1134,7 +1134,97 @@ data:
     observability) : token expiré ou API injoignable.\",\n            \"dashboard\":
     \"/d/homelab-cloudflare/cloudflare\"\n          },\n          \"labels\": {\n
     \           \"severity\": \"warning\",\n            \"team\": \"homelab\"\n          },\n
-    \         \"isPaused\": false\n        }\n      ]\n    }\n  ]\n}"
+    \         \"isPaused\": false\n        }\n      ]\n    },\n    {\n      \"orgId\":
+    1,\n      \"name\": \"homelab-velero\",\n      \"folder\": \"Homelab\",\n      \"interval\":
+    \"1m\",\n      \"rules\": [\n        {\n          \"uid\": \"hl-velero-echec\",\n
+    \         \"title\": \"Sauvegarde Velero en échec\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"max by (schedule)
+    (velero_backup_items_errors{schedule!=\\\"\\\"} > bool 0) + max by (schedule)
+    (velero_backup_last_status{schedule!=\\\"\\\"} == bool 0)\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        0\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
+    \"La dernière sauvegarde {{ $labels.schedule }} a échoué\",\n            \"description\":
+    \"Échec total ou partiel : au moins un élément manque dans la sauvegarde. L'alerte
+    s'éteint à la prochaine sauvegarde réussie. Voir `kubectl -n velero get backups`,
+    `kubectl -n velero get datauploads,podvolumebackups` et Velero UI.\",\n            \"dashboard\":
+    \"/explore\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-velero-trop-vieille\",\n
+    \         \"title\": \"Sauvegarde Velero trop ancienne\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"(time() - max
+    by (schedule) (velero_backup_last_successful_timestamp{schedule!=\\\"\\\", schedule!=\\\"sealed-secrets-backup\\\"}))
+    / (50 * 3600) or (time() - max by (schedule) (velero_backup_last_successful_timestamp{schedule=\\\"sealed-secrets-backup\\\"}))
+    / (13 * 3600)\",\n                \"instant\": true,\n                \"range\":
+    false\n              }\n            },\n            {\n              \"refId\":
+    \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"model\":
+    {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n
+    \               \"expression\": \"A\",\n                \"conditions\": [\n                  {\n
+    \                   \"evaluator\": {\n                      \"type\": \"gt\",\n
+    \                     \"params\": [\n                        1\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"15m\",\n          \"annotations\": {\n            \"summary\":
+    \"Aucune sauvegarde complète récente pour {{ $labels.schedule }}\",\n            \"description\":
+    \"Pas de sauvegarde réussie depuis 50 h (13 h pour sealed-secrets), soit deux
+    exécutions manquées ou en échec. Voir `kubectl -n velero get schedules,backups`.\",\n
+    \           \"dashboard\": \"/explore\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"critical\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-velero-stockage\",\n
+    \         \"title\": \"Stockage Velero indisponible\",\n          \"condition\":
+    \"C\",\n          \"data\": [\n            {\n              \"refId\": \"A\",\n
+    \             \"relativeTimeRange\": {\n                \"from\": 600,\n                \"to\":
+    0\n              },\n              \"datasourceUid\": \"prometheus\",\n              \"model\":
+    {\n                \"refId\": \"A\",\n                \"expr\": \"min(velero_backup_location_status_gauge)\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        1\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"15m\",\n          \"annotations\": {\n            \"summary\": \"Velero ne peut
+    plus écrire ses sauvegardes\",\n            \"description\": \"Le stockage S3
+    Garage (NAS 192.168.1.88:3900) ne répond plus : les prochaines sauvegardes échoueront.
+    Vérifier le NAS et Garage, puis `kubectl -n velero get backupstoragelocations`.\",\n
+    \           \"dashboard\": \"/explore\"\n          },\n          \"labels\": {\n
+    \           \"severity\": \"critical\",\n            \"team\": \"homelab\"\n          },\n
+    \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-velero-muet\",\n
+    \         \"title\": \"Velero ne répond plus\",\n          \"condition\": \"C\",\n
+    \         \"data\": [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"count(velero_backup_location_status_gauge)\",\n
+    \               \"instant\": true,\n                \"range\": false\n              }\n
+    \           },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\":
+    \"__expr__\",\n              \"model\": {\n                \"refId\": \"C\",\n
+    \               \"type\": \"threshold\",\n                \"expression\": \"A\",\n
+    \               \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"lt\",\n                      \"params\":
+    [\n                        1\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"Alerting\",\n          \"execErrState\": \"Error\",\n
+    \         \"for\": \"15m\",\n          \"annotations\": {\n            \"summary\":
+    \"Plus aucune information de Velero\",\n            \"description\": \"Velero
+    est arrêté ou Prometheus ne lit plus ses métriques : les échecs ne seraient plus
+    signalés. Voir `kubectl -n velero get pods`.\",\n            \"dashboard\": \"/explore\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       }\n      ]\n    }\n  ]\n}"
 kind: ConfigMap
 metadata:
   labels:
