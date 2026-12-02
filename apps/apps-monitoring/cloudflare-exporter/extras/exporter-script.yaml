@@ -1,0 +1,155 @@
+apiVersion: v1
+data:
+  exporter.py: |
+    """Exporter Prometheus pour les zones Cloudflare gratuites (bibliothèque standard uniquement).
+
+    Gauges sur fenêtres glissantes (1h, 24h) : ne pas leur appliquer rate()/increase().
+    """
+    import json
+    import os
+    import threading
+    import time
+    import urllib.request
+    from datetime import datetime, timedelta, timezone
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    API = os.environ.get("CF_API_URL", "https://api.cloudflare.com/client/v4/graphql")
+    TOKEN = os.environ["CF_API_TOKEN"]
+    # CF_ZONES="nom=id,nom=id"
+    ZONES = dict(z.strip().split("=", 1) for z in os.environ["CF_ZONES"].split(","))
+    INTERVAL = int(os.environ.get("INTERVAL", "300"))
+    # 24 h moins une marge : le plan gratuit refuse les requêtes plus longues
+    WINDOWS = {"1h": 3600, "24h": 86400 - 120}
+
+    QUERY = """query($zone: string!, $f: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!) {
+     viewer { zones(filter: {zoneTag: $zone}) {
+      req: httpRequestsAdaptiveGroups(limit: 2000, filter: $f, orderBy: [count_DESC]) {
+       count sum { edgeResponseBytes visits }
+       dimensions { clientRequestHTTPHost edgeResponseStatus securityAction securitySource } }
+      country: httpRequestsAdaptiveGroups(limit: 500, filter: $f, orderBy: [count_DESC]) {
+       count dimensions { clientCountryName securityAction } }
+      perf: httpRequestsAdaptiveGroups(limit: 1, filter: $f) {
+       quantiles { originResponseDurationMsP95 } }
+     } } }"""
+
+    HELP = {
+        "cloudflare_requests": "Requetes sur la fenetre",
+        "cloudflare_bytes": "Octets envoyes aux visiteurs sur la fenetre",
+        "cloudflare_visits": "Visites sur la fenetre",
+        "cloudflare_country_requests": "Requetes par pays sur la fenetre",
+        "cloudflare_origin_p95_seconds": "Temps de reponse p95 de l'origine",
+        "cloudflare_zone_success": "1 si la derniere collecte de la zone a reussi",
+        "cloudflare_zone_last_success_timestamp_seconds": "Derniere collecte reussie",
+    }
+    lock = threading.Lock()
+    data, success, last_ok = {}, {z: 0 for z in ZONES}, {}
+
+
+    def query(zone_id, seconds):
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(seconds=seconds)
+        fmt = "%Y-%m-%dT%H:%M:%SZ"
+        filt = {"datetime_geq": start.strftime(fmt), "datetime_lt": end.strftime(fmt), "requestSource": "eyeball"}
+        req = urllib.request.Request(
+            API,
+            json.dumps({"query": QUERY, "variables": {"zone": zone_id, "f": filt}}).encode(),
+            {"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json", "User-Agent": "cloudflare-exporter"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = json.load(resp)
+        if body.get("errors"):
+            raise RuntimeError("; ".join(e["message"] for e in body["errors"]))
+        zones = body["data"]["viewer"]["zones"]
+        if not zones:
+            raise RuntimeError("zone invisible pour ce token")
+        return zones[0]
+
+
+    def collect(zone, zone_id):
+        out = {}
+
+        def add(name, value, **labels):
+            key = (name, tuple(sorted(labels.items())))
+            out[key] = out.get(key, 0) + value
+
+        for window, seconds in WINDOWS.items():
+            res = query(zone_id, seconds)
+            base = {"zone": zone, "window": window}
+            # Séries de base à 0 : une heure sans trafic reste une valeur, pas un trou
+            add("cloudflare_bytes", 0, **base)
+            add("cloudflare_visits", 0, **base)
+            for r in res["req"]:
+                d = r["dimensions"]
+                # L'en-tête Host peut contenir un port (scanners)
+                host = d["clientRequestHTTPHost"].split(":")[0].lower()
+                if host != zone and not host.endswith("." + zone):
+                    host = "autre"
+                add("cloudflare_requests", r["count"], host=host, status=str(d["edgeResponseStatus"]),
+                    action=d["securityAction"], source=d["securitySource"], **base)
+                add("cloudflare_bytes", r["sum"]["edgeResponseBytes"], **base)
+                add("cloudflare_visits", r["sum"]["visits"], **base)
+            for r in res["country"]:
+                d = r["dimensions"]
+                add("cloudflare_country_requests", r["count"], country=d["clientCountryName"],
+                    action=d["securityAction"], **base)
+            if res["perf"]:
+                add("cloudflare_origin_p95_seconds",
+                    res["perf"][0]["quantiles"]["originResponseDurationMsP95"] / 1000, **base)
+        return out
+
+
+    def loop():
+        while True:
+            for zone, zone_id in ZONES.items():
+                try:
+                    fresh = collect(zone, zone_id)
+                    with lock:
+                        data[zone], success[zone], last_ok[zone] = fresh, 1, time.time()
+                    print(f"{zone}: {len(fresh)} series", flush=True)
+                except Exception as exc:  # une zone en erreur ne bloque pas l'autre
+                    with lock:
+                        data.pop(zone, None)
+                        success[zone] = 0
+                    print(f"{zone}: ERREUR {exc}", flush=True)
+            time.sleep(INTERVAL)
+
+
+    def esc(value):
+        return str(value).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+    def render():
+        with lock:
+            rows = [(n, l, v) for series in data.values() for (n, l), v in series.items()]
+            rows += [("cloudflare_zone_success", (("zone", z),), v) for z, v in success.items()]
+            rows += [("cloudflare_zone_last_success_timestamp_seconds", (("zone", z),), v) for z, v in last_ok.items()]
+        lines = []
+        for name, text in HELP.items():
+            lines += [f"# HELP {name} {text}", f"# TYPE {name} gauge"]
+            lines += ["%s{%s} %s" % (name, ",".join(f'{k}="{esc(v)}"' for k, v in l), val)
+                      for n, l, val in rows if n == name]
+        return ("\n".join(lines) + "\n").encode()
+
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path not in ("/metrics", "/healthz"):
+                self.send_error(404)
+                return
+            body = render() if self.path == "/metrics" else b"ok\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+
+    if __name__ == "__main__":
+        threading.Thread(target=loop, daemon=True).start()
+        ThreadingHTTPServer(("", int(os.environ.get("PORT", "8080"))), Handler).serve_forever()
+kind: ConfigMap
+metadata:
+  name: cloudflare-exporter-script

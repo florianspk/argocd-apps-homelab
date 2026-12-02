@@ -10,7 +10,8 @@ Dashboards et alerting du dossier Grafana **Homelab**, provisionnés par les sid
 | `dashboard-proxmox.yaml` | Dashboard *Proxmox* (`homelab-proxmox`) : nœuds, VM, stockages, SMART/températures de pve01/pve02 | idem |
 | `dashboard-raspberry.yaml` | Dashboard *Raspberry Pi* (`homelab-raspberry`) : raspb-home-01 (Home Assistant), sous-tension, température, carte SD | idem |
 | `dashboard-nas.yaml` | Dashboard *NAS Asustor* (`homelab-nas`) : RAID, SMART/températures des disques, volume1, Garage (S3) | idem |
-| `alerting-homelab.yaml` | 39 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
+| `dashboard-cloudflare.yaml` | Dashboard *Cloudflare* (`homelab-cloudflare`) : attaques bloquées, trafic, erreurs, tunnel | idem |
+| `alerting-homelab.yaml` | 47 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`, 8 Cloudflare `homelab-cloudflare`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
 | `grafana-discord-webhook-sealed.yaml` | SealedSecret du webhook Discord (à créer, voir ci-dessous) | env `DISCORD_WEBHOOK_URL` |
 | `garage-metrics-token-sealed.yaml` | SealedSecret du `metrics_token` de Garage (scrape `/metrics`) | `prometheusSpec.secrets` → `/etc/prometheus/secrets/garage-metrics-token/token` |
 
@@ -128,3 +129,20 @@ ssh backupserveur.wallaby-marlin.ts.net "grep -E '^metrics_token' /volume1/Docke
 ```
 
 Si le pare-feu d'ADM est actif (Services > Pare-feu), autoriser 9100 et 9633 depuis les nœuds du cluster.
+
+## Cloudflare (wheezy.fr / florianspk.fr)
+
+| Source | Contenu |
+|---|---|
+| job `cloudflare` : [`cloudflare-exporter`](../../../cloudflare-exporter) (script maison, les exporters publics ignorent les zones gratuites) | requêtes, actions du pare-feu, pays, erreurs. Gauges sur 1 h et 24 h glissantes : pas de `rate()` ni `increase()` |
+| job `kubernetes-pods` : cloudflared, `:2000` | connexions et requêtes du tunnel |
+
+Token à créer **avant le merge** : Cloudflare > My Profile > API Tokens > Custom token, droit
+*Zone > Analytics > Read*, limité aux deux domaines. Puis, avec le contexte kubectl du homelab :
+
+```bash
+read -rs CF && printf %s "$CF" | kubectl create secret generic cloudflare-exporter-token -n observability \
+  --from-file=CF_API_TOKEN=/dev/stdin --dry-run=client -o yaml \
+| kubeseal --controller-namespace kube-system --controller-name sealed-secrets -o yaml \
+> ../../../cloudflare-exporter/extras/cloudflare-exporter-token-sealed.yaml
+```
