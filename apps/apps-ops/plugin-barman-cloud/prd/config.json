@@ -1,0 +1,13 @@
+{
+  "appName": "plugin-barman-cloud",
+  "env": "prd",
+  "destServer": "https://kubernetes.default.svc",
+  "destNamespace": "cloudnative-pg",
+  "chartRepoURL": "https://cloudnative-pg.io/charts/",
+  "chart": "plugin-barman-cloud",
+  "chartVersion": "0.9.*",
+  "valuesGitRepo": "git@github.com:florianspk/values-apps.git",
+  "valuesPath": "ops/plugin-barman-cloud/values.yaml",
+  "valuesGitRef": "HEAD",
+  "serverSideApply": true
+}
