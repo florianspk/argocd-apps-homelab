@@ -1155,7 +1155,7 @@ data:
     \"Error\",\n          \"for\": \"5m\",\n          \"annotations\": {\n            \"summary\":
     \"La dernière sauvegarde {{ $labels.schedule }} a échoué\",\n            \"description\":
     \"Échec total ou partiel : au moins un élément manque dans la sauvegarde. L'alerte
-    s'éteint à la prochaine sauvegarde réussie. Voir `kubectl -n velero get backups`,
+    s'éteint à la prochaine sauvegarde réussie. Voir `kubectl -n velero get backups.velero.io`,
     `kubectl -n velero get datauploads,podvolumebackups` et Velero UI.\",\n            \"dashboard\":
     \"/explore\"\n          },\n          \"labels\": {\n            \"severity\":
     \"warning\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
@@ -1179,7 +1179,7 @@ data:
     \"Error\",\n          \"for\": \"15m\",\n          \"annotations\": {\n            \"summary\":
     \"Aucune sauvegarde complète récente pour {{ $labels.schedule }}\",\n            \"description\":
     \"Pas de sauvegarde réussie depuis 50 h (13 h pour sealed-secrets), soit deux
-    exécutions manquées ou en échec. Voir `kubectl -n velero get schedules,backups`.\",\n
+    exécutions manquées ou en échec. Voir `kubectl -n velero get schedules.velero.io,backups.velero.io`.\",\n
     \           \"dashboard\": \"/explore\"\n          },\n          \"labels\": {\n
     \           \"severity\": \"critical\",\n            \"team\": \"homelab\"\n          },\n
     \         \"isPaused\": false\n        },\n        {\n          \"uid\": \"hl-velero-stockage\",\n
