@@ -5,7 +5,7 @@ kind: ObjectStore
 metadata:
   name: garage
 spec:
-  retentionPolicy: "14d"
+  retentionPolicy: "7d"
   configuration:
     destinationPath: s3://postgres-backups/common
     endpointURL: http://192.168.1.88:3900

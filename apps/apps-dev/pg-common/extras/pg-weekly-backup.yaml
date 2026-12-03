@@ -1,0 +1,101 @@
+# Copie complète chaque dimanche, gardée 1 mois (le plugin Barman n'a qu'une seule durée par base : 7 jours).
+# pg_basebackup avec le certificat de réplication de CNPG : aucun mot de passe.
+# Dossier à part dans Garage : s3://postgres-backups/weekly/common
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-weekly-backup
+spec:
+  schedule: "0 5 * * 0"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 21600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 7200
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: basebackup
+              image: postgres:16
+              command: ["bash", "-euo", "pipefail", "-c"]
+              args:
+                - |
+                  f=/work/pg-common-cluster-$(date -u +%Y%m%dT%H%M%SZ).tar.gz
+                  pg_basebackup -d "$PGDSN" -D - -Ft -X fetch -c fast | gzip > "$f"
+                  gzip -t "$f"
+                  tar -tzf "$f" > /work/.list
+                  grep -qx 'backup_manifest' /work/.list
+                  grep -qx 'global/pg_control' /work/.list
+                  rm /work/.list
+                  ls -l "$f"
+              env:
+                - name: PGDSN
+                  value: "host=pg-common-cluster-rw port=5432 user=streaming_replica sslmode=verify-full sslrootcert=/ca/ca.crt sslcert=/client/tls.crt sslkey=/client/tls.key"
+              securityContext: &sec
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {memory: 256Mi}
+              volumeMounts:
+                - {name: work, mountPath: /work}
+                - {name: client, mountPath: /client, readOnly: true}
+                - {name: ca, mountPath: /ca, readOnly: true}
+          containers:
+            - name: upload
+              image: rclone/rclone:1.71.2
+              command: ["sh", "-euc"]
+              args:
+                - |
+                  dst=g:postgres-backups/weekly/common
+                  rclone copy /work "$dst" --include 'pg-common-cluster-*.tar.gz' -v
+                  rclone check /work "$dst" --include 'pg-common-cluster-*.tar.gz' --one-way --download
+                  # Nettoyage seulement si l'envoi est vérifié
+                  rclone delete "$dst" --include 'pg-common-cluster-*.tar.gz' --min-age 31d -v
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: RCLONE_CONFIG, value: /tmp/rclone.conf}
+                - {name: RCLONE_CONFIG_G_TYPE, value: s3}
+                - {name: RCLONE_CONFIG_G_PROVIDER, value: Other}
+                - {name: RCLONE_CONFIG_G_ENDPOINT, value: "http://192.168.1.88:3900"}
+                - {name: RCLONE_CONFIG_G_FORCE_PATH_STYLE, value: "true"}
+                - {name: RCLONE_CONFIG_G_NO_CHECK_BUCKET, value: "true"}
+                - name: RCLONE_CONFIG_G_REGION
+                  valueFrom: {secretKeyRef: {name: cnpg-garage, key: REGION}}
+                - name: RCLONE_CONFIG_G_ACCESS_KEY_ID
+                  valueFrom: {secretKeyRef: {name: cnpg-garage, key: ACCESS_KEY_ID}}
+                - name: RCLONE_CONFIG_G_SECRET_ACCESS_KEY
+                  valueFrom: {secretKeyRef: {name: cnpg-garage, key: ACCESS_SECRET_KEY}}
+              securityContext: *sec
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {memory: 512Mi}
+              volumeMounts:
+                - {name: work, mountPath: /work}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: work
+              emptyDir: {sizeLimit: 5Gi}
+            - name: tmp
+              emptyDir: {sizeLimit: 64Mi}
+            - name: client
+              secret: {secretName: pg-common-cluster-replication, defaultMode: 0440}
+            - name: ca
+              secret:
+                secretName: pg-common-cluster-ca
+                items: [{key: ca.crt, path: ca.crt}]
