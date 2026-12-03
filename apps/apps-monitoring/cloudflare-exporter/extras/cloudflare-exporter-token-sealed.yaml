@@ -1,0 +1,15 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: cloudflare-exporter-token
+  namespace: observability
+spec:
+  encryptedData:
+    CF_API_TOKEN: AgCyFaMsLoQdvf+FG3YSm8iiF78xIUyYahOVZzsxyTuFp99i+s0OjmlMKJ7y+WWAxFuxipuUr4Mc6qWHfERE1pmjD7S0rU/ab6ylVKafEA/2wgdRwTTkee3XqfeENVkkP1SWIrz0pOXctoLlzHjApqcqrtjyZbYYviGwZ4LR3/LOs6aeIDg3TD1e8+RCGtMTlpSu9L7fPiO79oyrN8VWCbCHFj1XIfS6nKcC+Y8GgY1tyPnWfUfzrH73rXfEtyzUjz2nWP0meg8Nalqb060Fr1HRtyalTI2iK394JC6E50hsyNHhl4ooqSHVfynqQF+s/0cpnW6sgkeUA9R1hChSlRkcc4ZaBYFwX91iHp7tnaEgOB1xRECGaajmhCx7P7WCJnQFrsFD7IXk6iJ2MyIkEpKOFh1oEQnxQNflMQnA1FTQODyssxb0Um8TaGVp9IS0DFsWUNGo2TGb/W20EJJSTTMyv2hc/uBAwH3xhCfmP3nH88iHtV9RzsDgAySB8s+h+l3Y+cbrIzUHP6wuZVsI4s13/VS4g7BYI9h/B6AJyakYuqxbPGJTapc6gRypP7QVzZw5LQsMfa3qKKG1vNVSRMfmDUyBK63NzcDMmuh7x5Kv0470rzZ+KEGEywVOQshvcESqyGzs47eAHuKN+U+z4l7gf7WMtWLw9dtcYaZzrNfQgt2X6aiDe9Xc6qKAJ/2CvQ9bEDU+bVe9TqmyWdYD6aypZM2dE2/1x3iDkKNG4gl5rIRa0f7mX/9vluO14/ie29eviANIgQ==
+  template:
+    metadata:
+      creationTimestamp: null
+      name: cloudflare-exporter-token
+      namespace: observability
+
