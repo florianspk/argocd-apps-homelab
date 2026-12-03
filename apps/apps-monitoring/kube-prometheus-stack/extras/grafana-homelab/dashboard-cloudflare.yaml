@@ -1,6 +1,6 @@
 apiVersion: v1
 data:
-  cloudflare.json: |-
+  cloudflare.json: |
     {
       "uid": "homelab-cloudflare",
       "title": "Cloudflare",
@@ -9,9 +9,9 @@ data:
         "cloudflare"
       ],
       "timezone": "browser",
-      "refresh": "5m",
+      "refresh": "1m",
       "time": {
-        "from": "now-24h",
+        "from": "now-6h",
         "to": "now"
       },
       "schemaVersion": 39,
@@ -486,7 +486,7 @@ data:
                 "type": "prometheus",
                 "uid": "${prom}"
               },
-              "expr": "sum by (zone, action) (cloudflare_requests{zone=~\"$zone\",window=\"1h\",action=~\"block|challenge|managed_challenge|jschallenge\"})",
+              "expr": "sum by (zone, action) (cloudflare_requests{zone=~\"$zone\",window=\"1h\",action=~\"block|challenge|managed_challenge|jschallenge\"}) or on() (0 * max(cloudflare_zone_success))",
               "legendFormat": "{{zone}} {{action}}",
               "instant": false,
               "range": true
@@ -499,7 +499,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -513,7 +515,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 10,
@@ -537,7 +540,7 @@ data:
                 "type": "prometheus",
                 "uid": "${prom}"
               },
-              "expr": "sum by (zone) (cloudflare_requests{zone=~\"$zone\",window=\"1h\",status=\"404\"})",
+              "expr": "sum by (zone) (cloudflare_requests{zone=~\"$zone\",window=\"1h\",status=\"404\"}) or on() (0 * max(cloudflare_zone_success))",
               "legendFormat": "{{zone}}",
               "instant": false,
               "range": true
@@ -550,7 +553,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -564,7 +569,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 11,
@@ -609,7 +615,8 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "noValue": "0"
             },
             "overrides": []
           },
@@ -667,7 +674,8 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "noValue": "0"
             },
             "overrides": []
           },
@@ -725,7 +733,8 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "noValue": "0"
             },
             "overrides": []
           },
@@ -788,7 +797,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -802,7 +813,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 16,
@@ -839,7 +851,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -853,7 +867,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 17,
@@ -877,7 +892,7 @@ data:
                 "type": "prometheus",
                 "uid": "${prom}"
               },
-              "expr": "sum by (host, status) (cloudflare_requests{zone=~\"$zone\",window=\"1h\",status=~\"5..\"})",
+              "expr": "sum by (host, status) (cloudflare_requests{zone=~\"$zone\",window=\"1h\",status=~\"5..\"}) or on() (0 * max(cloudflare_zone_success))",
               "legendFormat": "{{host}} {{status}}",
               "instant": false,
               "range": true
@@ -890,7 +905,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -904,7 +921,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 18,
@@ -941,7 +959,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -955,7 +975,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 19,
@@ -992,7 +1013,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -1006,7 +1029,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 20,
@@ -1056,7 +1080,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -1070,7 +1096,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 22,
@@ -1118,7 +1145,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -1132,7 +1161,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         },
         {
           "id": 23,
@@ -1169,7 +1199,9 @@ data:
               "custom": {
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never"
+                "showPoints": "auto",
+                "pointSize": 5,
+                "spanNulls": 900000
               }
             },
             "overrides": []
@@ -1183,7 +1215,8 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "interval": "1m"
         }
       ]
     }
