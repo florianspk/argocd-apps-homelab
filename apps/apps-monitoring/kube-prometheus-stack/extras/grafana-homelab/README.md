@@ -11,7 +11,7 @@ Dashboards et alerting du dossier Grafana **Homelab**, provisionnés par les sid
 | `dashboard-raspberry.yaml` | Dashboard *Raspberry Pi* (`homelab-raspberry`) : raspb-home-01 (Home Assistant), sous-tension, température, carte SD | idem |
 | `dashboard-nas.yaml` | Dashboard *NAS Asustor* (`homelab-nas`) : RAID, SMART/températures des disques, volume1, Garage (S3) | idem |
 | `dashboard-cloudflare.yaml` | Dashboard *Cloudflare* (`homelab-cloudflare`) : attaques bloquées, trafic, erreurs, tunnel | idem |
-| `alerting-homelab.yaml` | 51 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`, 8 Cloudflare `homelab-cloudflare`, 4 Velero `homelab-velero`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
+| `alerting-homelab.yaml` | 53 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`, 8 Cloudflare `homelab-cloudflare`, 4 Velero `homelab-velero`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
 | `grafana-discord-webhook-sealed.yaml` | SealedSecret du webhook Discord (à créer, voir ci-dessous) | env `DISCORD_WEBHOOK_URL` |
 | `garage-metrics-token-sealed.yaml` | SealedSecret du `metrics_token` de Garage (scrape `/metrics`) | `prometheusSpec.secrets` → `/etc/prometheus/secrets/garage-metrics-token/token` |
 

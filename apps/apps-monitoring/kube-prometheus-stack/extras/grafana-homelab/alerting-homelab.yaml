@@ -1224,6 +1224,52 @@ data:
     signalés. Voir `kubectl -n velero get pods`.\",\n            \"dashboard\": \"/explore\"\n
     \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
     \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
+    \       }\n      ]\n    },\n    {\n      \"orgId\": 1,\n      \"name\": \"homelab-postgres\",\n
+    \     \"folder\": \"Homelab\",\n      \"interval\": \"1m\",\n      \"rules\":
+    [\n        {\n          \"uid\": \"hl-pg-backup-vieux\",\n          \"title\":
+    \"Sauvegarde Postgres trop vieille\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"(time() - max by
+    (namespace) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp))
+    / 3600\",\n                \"instant\": true,\n                \"range\": false\n
+    \             }\n            },\n            {\n              \"refId\": \"C\",\n
+    \             \"datasourceUid\": \"__expr__\",\n              \"model\": {\n                \"refId\":
+    \"C\",\n                \"type\": \"threshold\",\n                \"expression\":
+    \"A\",\n                \"conditions\": [\n                  {\n                    \"evaluator\":
+    {\n                      \"type\": \"gt\",\n                      \"params\":
+    [\n                        36\n                      ]\n                    }\n
+    \                 }\n                ]\n              }\n            }\n          ],\n
+    \         \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"for\":
+    \"2h\",\n          \"annotations\": {\n            \"summary\": \"{{ $labels.namespace
+    }} : pas de sauvegarde Postgres depuis plus de 36 h\",\n            \"description\":
+    \"Voir les objets Backup du namespace {{ $labels.namespace }} et les logs du conteneur
+    plugin-barman-cloud. Vérifier que Garage répond (192.168.1.88:3900).\",\n            \"dashboard\":
+    \"/alerting/list?search=Postgres\"\n          },\n          \"labels\": {\n            \"severity\":
+    \"critical\",\n            \"team\": \"homelab\"\n          },\n          \"isPaused\":
+    false\n        },\n        {\n          \"uid\": \"hl-pg-journal-bloque\",\n          \"title\":
+    \"Journal Postgres non sauvegardé\",\n          \"condition\": \"C\",\n          \"data\":
+    [\n            {\n              \"refId\": \"A\",\n              \"relativeTimeRange\":
+    {\n                \"from\": 600,\n                \"to\": 0\n              },\n
+    \             \"datasourceUid\": \"prometheus\",\n              \"model\": {\n
+    \               \"refId\": \"A\",\n                \"expr\": \"max by (namespace)
+    (cnpg_collector_pg_wal_archive_status{value=\\\"ready\\\"})\",\n                \"instant\":
+    true,\n                \"range\": false\n              }\n            },\n            {\n
+    \             \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n
+    \             \"model\": {\n                \"refId\": \"C\",\n                \"type\":
+    \"threshold\",\n                \"expression\": \"A\",\n                \"conditions\":
+    [\n                  {\n                    \"evaluator\": {\n                      \"type\":
+    \"gt\",\n                      \"params\": [\n                        10\n                      ]\n
+    \                   }\n                  }\n                ]\n              }\n
+    \           }\n          ],\n          \"noDataState\": \"OK\",\n          \"execErrState\":
+    \"Error\",\n          \"for\": \"15m\",\n          \"annotations\": {\n            \"summary\":
+    \"{{ $labels.namespace }} : le journal Postgres n'est plus envoyé vers Garage\",\n
+    \           \"description\": \"{{ printf \\\"%.0f\\\" $values.A.Value }} fichiers
+    en attente. Si rien n'est fait, le disque de Postgres finira par se remplir. Vérifier
+    Garage et les clés S3 (secret cnpg-garage).\",\n            \"dashboard\": \"/alerting/list?search=Postgres\"\n
+    \         },\n          \"labels\": {\n            \"severity\": \"critical\",\n
+    \           \"team\": \"homelab\"\n          },\n          \"isPaused\": false\n
     \       }\n      ]\n    }\n  ]\n}"
 kind: ConfigMap
 metadata:
