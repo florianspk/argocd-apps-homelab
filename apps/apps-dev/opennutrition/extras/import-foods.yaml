@@ -1,0 +1,109 @@
+# Catalogue complet d'aliments génériques (~14 900, environ 40 Mo en base) :
+#   - USDA FoodData Central : Foundation 2026-10, SR Legacy 2018-04, Survey/FNDDS 2024-10 (domaine public)
+#   - Base suisse des valeurs nutritives (OSAV) V7.0 avec ses noms français, italiens et anglais
+#     (usage libre, source citée sur chaque aliment)
+# Les importeurs mettent à jour en place par (source, id) : relancer ne crée aucun doublon.
+# Les produits emballés restent cherchés en direct sur Open Food Facts au premier scan.
+#
+# Job lancé une seule fois. Pour réimporter (nouvelles versions des fichiers) : changer son nom
+# (opennutrition-import-foods-2, ...) en même temps que les adresses ci-dessous.
+# Pas de ttlSecondsAfterFinished : un Job supprimé serait recréé et relancé par ArgoCD.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: opennutrition-import-foods
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Attendre que l'app ait appliqué ses migrations (elle répond seulement après).
+        - name: wait-app
+          image: alpine:3.25.0
+          command:
+            - sh
+            - -c
+            - until wget -q -O /dev/null http://opennutrition:3000/api/v1/health; do echo "attente de l'app"; sleep 5; done
+          securityContext: &sec
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+        - name: download
+          image: alpine:3.25.0
+          workingDir: /imports
+          command:
+            - sh
+            - -ec
+            - |
+              usda=https://fdc.nal.usda.gov/fdc-datasets
+              swiss=https://naehrwertdaten.ch/wp-content/uploads/2026/07
+              for f in FoodData_Central_foundation_food_json_2026-10-29 FoodData_Central_sr_legacy_food_json_2018-04 FoodData_Central_survey_food_json_2024-10-31; do
+                wget -q "$usda/$f.zip"
+                unzip -oq "$f.zip"
+                rm "$f.zip"
+              done
+              for f in Schweizer_Nahrwertdatenbank Base_de_donnees_suisse_des_valeurs_nutritives Banca_dati_svizzera_dei_valori_nutritivi Swiss_food_composition_database; do
+                wget -q "$swiss/$f.xlsx"
+              done
+              ls -l
+          securityContext: *sec
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: imports
+              mountPath: /imports
+      containers:
+        - name: import
+          image: ghcr.io/duartesantos8/opennutrition-tools:0.3.0 # même version que l'app
+          workingDir: /app
+          command:
+            - sh
+            - -ec
+            - |
+              for f in /imports/FoodData_Central_foundation_food_json_2026-10-29.json /imports/FoodData_Central_sr_legacy_food_json_2018-04.json /imports/surveyDownload.json; do
+                npm run -s import:usda -- "$f"
+              done
+              npm run -s import:swiss -- /imports/Schweizer_Nahrwertdatenbank.xlsx
+              npm run -s import:swiss-names -- /imports/Base_de_donnees_suisse_des_valeurs_nutritives.xlsx /imports/Banca_dati_svizzera_dei_valori_nutritivi.xlsx /imports/Swiss_food_composition_database.xlsx
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: opennutrition-db
+                  key: DATABASE_URL
+            - name: HOME
+              value: /tmp
+            - name: npm_config_cache
+              value: /tmp/npm
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext: *sec
+          volumeMounts:
+            - name: imports
+              mountPath: /imports
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: imports
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir: {}
