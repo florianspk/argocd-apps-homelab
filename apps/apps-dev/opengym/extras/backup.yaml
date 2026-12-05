@@ -1,0 +1,20 @@
+# Tout openGym tient dans le PVC /data (profils, passkeys, séances, clé des sessions, médias).
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: opengym-pvc-daily
+  namespace: velero
+spec:
+  schedule: "30 3 * * *"
+  template:
+    defaultVolumesToFsBackup: false
+    snapshotMoveData: true
+    includedNamespaces:
+      - opengym
+    excludedResources:
+      - deployments
+      - services
+      - ingresses
+      - configmaps
+      - serviceaccounts
+    ttl: 168h0m0s
