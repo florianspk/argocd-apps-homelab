@@ -1,0 +1,21 @@
+# Autorité interne wheezy.lab (ClusterIssuer "ingress"), pour que le serveur openNutrition fasse
+# confiance à https://gym.wheezy.lab quand il lit le poids dans openGym (NODE_EXTRA_CA_CERTS).
+# Certificat public uniquement.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wheezy-lab-ca
+data:
+  ca.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIB0jCCAXigAwIBAgIUVK71d6ryJUaaoQjnoiMICCuarH0wCgYIKoZIzj0EAwIw
+    RzETMBEGA1UEChMKd2hlZXp5LmxhYjETMBEGA1UECxMKS3ViZXJuZXRlczEbMBkG
+    A1UEAxMSS3ViZXJuZXRlcyBJbmdyZXNzMB4XDTI2MTEyOTExMTYyMVoXDTM2MTEy
+    NjExMTYyMVowRzETMBEGA1UEChMKd2hlZXp5LmxhYjETMBEGA1UECxMKS3ViZXJu
+    ZXRlczEbMBkGA1UEAxMSS3ViZXJuZXRlcyBJbmdyZXNzMFkwEwYHKoZIzj0CAQYI
+    KoZIzj0DAQcDQgAEupdQJORgdp83wkFwOjE8aou3ZnmCOB3Q7SsH0kSuJQneLG7X
+    U4jY39AlKiQDLrxYonCn9jKA19qdA/z35N4QGaNCMEAwDgYDVR0PAQH/BAQDAgKk
+    MA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFPKaQCzYmI4GXtOQ43u82y7nmK2g
+    MAoGCCqGSM49BAMCA0gAMEUCIQC2m9ZVj+O6TDaqaJe4A1gcpKb6+uEpe+UC4z4Z
+    WW4I+wIgNZEE+bm2NqbkgWOHl5APtrUeqrlnOPxFJUkMOgDbThs=
+    -----END CERTIFICATE-----

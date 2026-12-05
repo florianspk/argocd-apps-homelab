@@ -1,0 +1,16 @@
+# DATABASE_URL de l app : même mot de passe que opennutrition-db-role (namespace common).
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: opennutrition-db
+  namespace: opennutrition
+spec:
+  encryptedData:
+    DATABASE_URL: AgARb0EhCfft15gQ8StHBjT7FolqWJzBCQ5TorsRQP2gtvQCGvR1pOUSkjHiVEYX/DrV6EJXfeU2ZXXd4eqOTjQAqgqA/rDZDToLwJ2QawAzzcAvKSm9KpQ+p8Z3wnBxE+U0BAezm1eQqsi7wpjsc2JXQQmzklf1VlCP64WOrd4KL0Dx5clv+XTsWFd7AOXxVDn5eR6TPT2LoI8QqzbGHxf99Z+1bQ5UR+y5bpnvCTlp1Vp8slI/7RKVplyZI6j8W/THc3AQ+rvUznBsGObgHmiRT2JUIc37zZWSceVJBkUIEAUSH+zI0bwGDVL2uLaRdg6wNkpyI4knjnMUIAG5291b2AtkhHJMCv19bHbVd1l8mABOX292KxGfQF3G56brcXvJqIEYhUIsXiQukUsfWC6lLgb0+NOPVEjhi8/g5PF+ZzVu7hA0jfrwu3z+hx2KYjs/fDdlkFBT+wadgmfU0SRll5iCsOSH3c4Eph5vhDw/ONbN0RsskXLyJN/gdMX1oHXcYXNekWLn/VntEeJJEJu/6rYs1+9tEcNJwy6sRQbFhZURSloU9RQaLjDcQN8qup7VmTKVp3yhmQjMiIfs04/WTH1gkgfUGMU9MO8pc6feeQwSN09hrbghvRWrDjmmJyV4meWjq1tJlJyZLNuDXaU22Te3IC08tiVz8LiHAHMaAb58CEhHRcXSFHei4OpZ6JO+BUjU1NEKm0bHQlMl4IH5UUp/C2hn12HU9FnufxehfpG4DoyeL1dXGlRtFY0VbZaTkxuvJSKe53mOwfJU1BR9QlDa+8Kk7clQ1SPZMEdtGMAKFoKW5byi9m7Ur7JxiU6nN1Y3yrPpkNTSG3l35YsqXfJHNFdd9Wa0Ojdek1ssas7ZQ+ikYyTtG5+tdg==
+  template:
+    metadata:
+      creationTimestamp: null
+      name: opennutrition-db
+      namespace: opennutrition
+
