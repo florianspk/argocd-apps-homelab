@@ -1,0 +1,13 @@
+# Base "opennutrition" sur le cluster partagé pg-common. Le rôle propriétaire est déclaré dans
+# values-apps dev/pg-common/values.yaml (cluster.roles), son mot de passe dans db-role-sealed.yaml.
+# Une Database CNPG doit vivre dans le namespace de son Cluster.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: opennutrition
+  namespace: common
+spec:
+  name: opennutrition
+  owner: opennutrition
+  cluster:
+    name: pg-common-cluster

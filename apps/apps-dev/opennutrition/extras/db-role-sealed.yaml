@@ -1,0 +1,20 @@
+# Mot de passe du rôle PostgreSQL "opennutrition" sur pg-common (rôle géré par CNPG, dev/pg-common/values.yaml).
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: opennutrition-db-role
+  namespace: common
+spec:
+  encryptedData:
+    password: AgBaDNuVef4VCBz3xwzoPu7gYvw+Ll10sReRlxv/5eYddV8OD8zJimcZ2tIaW2i/pCDQ8e3mTsdruRXrAIUabTQH33e24jQtVvzYvq1h+YFQ/TfQrvEBqn1ZxGemNE0KVzfq/kZccNFhWmwqaNfuz7mhHZnKNTgF237r+aBQgmGCubfnG08XcD4qi83+7Sg6A80a4jZZcdxJkkXIgAj0OdeczNSMM+Q7s4Qof6/8IkElGhxf574KjHR0ZJxW5xmE3yWom032nXxY1kue5JM9dz+H96zpFnfcRcczniN5nP9Qkq0VEF4UR8Qf17pu+PSpbD3gquK12Vy+7eOLSVfUu3cxPbtXrb6YArF0XurQ3aQs7GNjprI/CNtvNECI+gBn08qduVYJrmt1YWD69bj3Fqj+C3aEMUeQrtODXlsg0yCV0IH7VD03vb7zuRszfRpa600WkKJ/COsi+Xp9EoKEgA6PKZcieC5zwooCk8n30QzdpoxayNAK34nwYDsDbh8uC39xHd7e72Of9OYl+joRK4MI4OI6uodJEvcc3qj4CDm0MJXqd6WINX6dJ/E+qYvDM2QiH1stahJHaKGkZHN7Bh9ZIfWBdxODGdD85s74gbkwfMUBSRu7e4T4lKJBHkDM1LGjpKqivEtjoDKUaVKH5BTVlNLZV0vaaNYtBe9dcqSqXv2SGpLSVQ0Fx3BiClJP85cMciaOk6r2rKVQKfYyhU6cqjAbuOjdFCXrrHy5GUw2mKt32Zj12IQm1HJOOcXRfgE=
+    username: AgBYjRNTKEr4syfm7bWJ4QLa/OapjDtIh4i5wGXCkpfwAZdqwskL5SNsLIgbQu0Sgzcyip/Ryhv46N9FdXeHJwXknb/7xiY0sI6NcmCQBzQySX4K2piR0c6pOOhUKmeeCFTlzxZH+fLW42MmCMQ3kd9hHk1XSsNJ+P5aihHxXiHvmELv65+5wR4mSspq3wfp9EQwrqL1zaV033xHvEFF70tDp+rKSrOQfPCxVZs63upRZZ4BoH6PBROc+xWve3lzhDZdAePvs8zPfxA206KxI0n0DNPKo2siT2nFv2Fon+3SoJw31iqBQrg8Qf+sqACj6Pgw8LcUsYafNe/lDVbmBoRzH58M2bPy9GfyBBolXR9dwKoFBUCq7oCypwae28BCAYznPFMHdFS88fjk/qmOjS7wu0q0b4DzYiW9jRhFT6Q/O4dic8TvVVrA/NfVYyga896cRr5Acw+gIrt6pjs7CjrwYTjS4hCgIGReM1tKWvVGzmscdq5hXDgFnHXqRyn+XMWkq4woWLYjAemz0/PW97U5LvzObxQ+LBgzbJpmWww8sLB3Zs5to3PcMl6gI2zYUkLmo3xdULXboihVfHogCanxms0rNWuouajFChM7upiunjO4j5EnW2W+TmDSpZdZm+QK9at0Zr6g5jeEjCyFoI+V92pB9fyB1RpzUbDDuG+cwqgejKWfGbCtXo+uIkjflbOE1VXce22vAFKdJLzO
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        cnpg.io/reload: "true"
+      name: opennutrition-db-role
+      namespace: common
+    type: kubernetes.io/basic-auth
+

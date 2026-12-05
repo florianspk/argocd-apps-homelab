@@ -1,0 +1,20 @@
+# Les données sont dans pg-common (sauvegarde barman vers Garage). Ici : les photos de repas gardées (PVC /data).
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: opennutrition-pvc-daily
+  namespace: velero
+spec:
+  schedule: "45 3 * * *"
+  template:
+    defaultVolumesToFsBackup: false
+    snapshotMoveData: true
+    includedNamespaces:
+      - opennutrition
+    excludedResources:
+      - deployments
+      - services
+      - ingresses
+      - configmaps
+      - serviceaccounts
+    ttl: 168h0m0s
