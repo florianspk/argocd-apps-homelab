@@ -1,0 +1,13 @@
+# Token du tunnel wheezy-tunnel (régénéré le 2026-12-05, l'ancien était en clair dans values-apps).
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: cloudflared-token
+  namespace: cloudflare-tunnel
+spec:
+  encryptedData:
+    TUNNEL_TOKEN: AgAK6kIA1iR1FKhT3Q05h8ZAbGIvYGdeWBpL4WwyL4DNu9ho5exkWSf2DuLLzcCQfPVE39c5itlcAIQuZkVr0IY/Z6ETpJziY1bYTbCDhQPVsi+T3q1WyKBj/jw5lmWDaZYN0EowsbxhJyvr1I2TSr0zyVcWhB0Eg2uHTzt8I4VRmPTT0lAUGx4NT7sXxmEwHk/0gzIhvbAIfWHDC1pajVJdrIJ6eFuZcrqy9Q2SlrTDRvGoqXdh+AlBecXdMnqeqDdxEwvnamEXMaySub+mqEc17r6irgMH2j1fsFJJ7EHV/zbyDSgXkKmC60TPx7+GZzs0/JrAniavr+U9F3/9OUR/uL7wAjCq+reSUMiYm1lPMFOU8VljZg4xmZMwhihrBm8S8bnRScm4iSP0mUvsvG6JTIz/E1pnBLepqibj8WRRq3zhWPB6G6x9Icl8UgSuq69HYFQE/jXhCsf5RYHkbluB7bTEob+I6TqVhYtlE5Y2ROs30MTjYi6hUA6dVZ0mut74u46GTA09f1wz1ioNMw0JcU0Xaub7TXj4KQQ3aK8n71A+lyP5gYXpQxrnqhRzLfyfxN1g85sc1kFIK4LvKiw84EbHoDEA0bf8cUlVkhb3onf16wlAlaftWghfV4wp9oJuisd4RvGO1RrWD4ZwYWESYlso/NsSw55CSS7c8Yxg/ryGay7bDTnZ/Rzma550vrRHw7AFeQa7TdvYT2RJnXRbpZCGW42YNxqeQuKC/FNNKI6XRG0pwiJpitM/+DNuG0iukdlxp1lpcb1t1Zs7ZH8QX+EmY2r8rpo5qxVOa8GqDST/HTdzHs5ouVO3s55+9DOl1nzfQiH+MX18y4fAu7HKTw0ZQC7vB3lmixwtuPefLiXsWRBbdkj3+E+Qj5BO844xsjCBrRcY5TagneoSTrO6JxLXFfFm5zC6EIKZmENNmJRKrM0=
+  template:
+    metadata:
+      name: cloudflared-token
+      namespace: cloudflare-tunnel
