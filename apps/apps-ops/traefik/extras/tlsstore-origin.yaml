@@ -1,0 +1,13 @@
+# Certificats « Cloudflare Origin CA » servis par Traefik sur le port 443.
+# cloudflared fait confiance à cette autorité sans configuration : le dernier
+# tronçon du tunnel (cloudflared -> Traefik) peut donc passer en HTTPS vérifié.
+# Traefik choisit le certificat selon le nom demandé (SNI).
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: cloudflare-tunnel
+spec:
+  certificates:
+    - secretName: origin-wheezy-fr
+    - secretName: origin-florianspk-fr
