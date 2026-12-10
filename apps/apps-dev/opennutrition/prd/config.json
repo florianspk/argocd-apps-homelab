@@ -5,7 +5,7 @@
   "destServer": "https://kubernetes.default.svc",
   "chartRepoURL": "https://bjw-s-labs.github.io/helm-charts",
   "chart": "app-template",
-  "chartVersion": "5.3.0",
+  "chartVersion": "5.4.0",
   "valuesPath": "dev/opennutrition/values.yaml",
   "valuesGitRepo": "git@github.com:florianspk/values-apps.git",
   "valuesGitRef": "HEAD"
