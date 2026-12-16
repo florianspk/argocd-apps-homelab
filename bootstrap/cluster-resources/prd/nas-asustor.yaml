@@ -1,0 +1,159 @@
+# NAS Asustor BackupServeur (192.168.1.88), hors cluster : même principe que vaultwarden.yaml
+# (Service sans selector + EndpointSlice vers l'IP externe).
+#   - garage.wheezy.lab -> interface web d'admin intégrée à Garage (>= v2.6.0), servie sur le port
+#     de l'API admin (3903). Connexion par token admin (garage admin-token create).
+#   - nas.wheezy.lab    -> interface ADM (lighttpd, HTTP 8096 ; HTTPS 8897 non utilisé ici).
+# Prérequis hors cluster : DNS pfSense garage.wheezy.lab et nas.wheezy.lab -> 172.31.1.51 (ingress Cilium)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: garage-tls
+  namespace: tools
+spec:
+  commonName: Garage
+  dnsNames:
+    - garage.wheezy.lab
+  duration: 4320h
+  issuerRef:
+    kind: ClusterIssuer
+    name: ingress
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: garage-tls
+  subject:
+    organizationalUnits:
+      - Kubernetes
+    organizations:
+      - wheezy.lab
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: garage-admin
+  namespace: tools
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3903
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: garage-admin
+  namespace: tools
+  labels:
+    kubernetes.io/service-name: garage-admin
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 3903
+endpoints:
+  - addresses:
+      - 192.168.1.88
+    # Défaut ajouté par l'API (conditions: {}) : explicité pour qu'ArgoCD ne voie pas de diff
+    conditions:
+      ready: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: garage-admin
+  namespace: tools
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - garage.wheezy.lab
+      secretName: garage-tls
+  rules:
+    - host: garage.wheezy.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: garage-admin
+                port:
+                  number: 80
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: nas-tls
+  namespace: tools
+spec:
+  commonName: NAS Asustor
+  dnsNames:
+    - nas.wheezy.lab
+  duration: 4320h
+  issuerRef:
+    kind: ClusterIssuer
+    name: ingress
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: nas-tls
+  subject:
+    organizationalUnits:
+      - Kubernetes
+    organizations:
+      - wheezy.lab
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nas-adm
+  namespace: tools
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8096
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: nas-adm
+  namespace: tools
+  labels:
+    kubernetes.io/service-name: nas-adm
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 8096
+endpoints:
+  - addresses:
+      - 192.168.1.88
+    # Défaut ajouté par l'API (conditions: {}) : explicité pour qu'ArgoCD ne voie pas de diff
+    conditions:
+      ready: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nas-adm
+  namespace: tools
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - nas.wheezy.lab
+      secretName: nas-tls
+  rules:
+    - host: nas.wheezy.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nas-adm
+                port:
+                  number: 80
