@@ -10,6 +10,7 @@ Dashboards et alerting du dossier Grafana **Homelab**, provisionnés par les sid
 | `dashboard-proxmox.yaml` | Dashboard *Proxmox* (`homelab-proxmox`) : nœuds, VM, stockages, SMART/températures de pve01/pve02 | idem |
 | `dashboard-raspberry.yaml` | Dashboard *Raspberry Pi* (`homelab-raspberry`) : raspb-home-01 (Home Assistant), sous-tension, température, carte SD | idem |
 | `dashboard-nas.yaml` | Dashboard *NAS Asustor* (`homelab-nas`) : RAID, SMART/températures des disques, volume1, Garage (S3) | idem |
+| `dashboard-llm.yaml` | Dashboard *LLM-01* (`homelab-llm`) : llm-01 (Ollama), GPU GTX 1060 (utilisation, VRAM, température, conso), CPU/RAM/disque, SMART, MAJ apt / reboot requis | idem |
 | `dashboard-cloudflare.yaml` | Dashboard *Cloudflare* (`homelab-cloudflare`) : attaques bloquées, trafic, erreurs, tunnel | idem |
 | `alerting-homelab.yaml` | 53 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`, 8 Cloudflare `homelab-cloudflare`, 4 Velero `homelab-velero`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
 | `grafana-discord-webhook-sealed.yaml` | SealedSecret du webhook Discord (à créer, voir ci-dessous) | env `DISCORD_WEBHOOK_URL` |
@@ -129,6 +130,55 @@ ssh backupserveur.wallaby-marlin.ts.net "grep -E '^metrics_token' /volume1/Docke
 ```
 
 Si le pare-feu d'ADM est actif (Services > Pare-feu), autoriser 9100 et 9633 depuis les nœuds du cluster.
+
+## LLM-01 (192.168.2.202, Ollama)
+
+Ubuntu 26.04 bare metal (i7-6700, 18 Go, GTX 1060 6 Go). Tout passe par node-exporter, job `llm-node`
+(`192.168.2.202:9100`, scrape 30 s) :
+
+| Source | Contenu |
+|---|---|
+| paquet `prometheus-node-exporter` | CPU/RAM, `/`, I/O, réseau, températures `coretemp` |
+| paquet `prometheus-node-exporter-collectors` (timers apt/smartmon/nvme) | `apt_upgrades_pending`, `node_reboot_required`, `smartmon_*` (WD10EZEX) |
+| collecteur textfile `llm-01-nvidia-gpu.sh` → `/usr/local/sbin/node-exporter-nvidia-gpu.sh`, timer 15 s | `nvidia_gpu_*` (utilisation, VRAM, température, conso, ventilateur, fréquences) et `nvidia_gpu_smi_up` |
+
+Pas d'exporteur GPU dans les dépôts Ubuntu : le script lit `nvidia-smi --query-gpu` et écrit
+`/var/lib/prometheus/node-exporter/nvidia_gpu.prom`. `nvidia_gpu_smi_up 0` = nvidia-smi KO, en général
+le pilote a été mis à jour et le reboot n'est pas encore fait (« Driver/library version mismatch »).
+
+Installation (à refaire si la machine est réinstallée) :
+
+```bash
+sudo apt install -y prometheus-node-exporter prometheus-node-exporter-collectors
+scp llm-01-nvidia-gpu.sh llm-01.wallaby-marlin.ts.net:/tmp/
+ssh llm-01.wallaby-marlin.ts.net 'sudo install -m 755 /tmp/llm-01-nvidia-gpu.sh /usr/local/sbin/node-exporter-nvidia-gpu.sh'
+```
+
+`/etc/systemd/system/prometheus-node-exporter-nvidia-gpu.service` :
+
+```ini
+[Unit]
+Description=Collect NVIDIA GPU metrics for prometheus-node-exporter
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/node-exporter-nvidia-gpu.sh
+```
+
+`/etc/systemd/system/prometheus-node-exporter-nvidia-gpu.timer` (puis `sudo systemctl daemon-reload && sudo systemctl enable --now prometheus-node-exporter-nvidia-gpu.timer`) :
+
+```ini
+[Unit]
+Description=Run NVIDIA GPU metrics collection every 15 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=15s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
+```
 
 ## Cloudflare (wheezy.fr / florianspk.fr)
 
