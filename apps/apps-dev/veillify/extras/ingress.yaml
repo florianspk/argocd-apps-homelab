@@ -40,6 +40,10 @@ spec:
             pathType: Prefix
             backend:
               service: { name: veillify-veillify, port: { name: http } }
+          - path: /markets-brief
+            pathType: Prefix
+            backend:
+              service: { name: veillify-veillify, port: { name: http } }
 ---
 # v1 feed URL (/feed.xml) -> permanent redirect to the v2 tech-radar feed,
 # so existing subscribers follow automatically.
