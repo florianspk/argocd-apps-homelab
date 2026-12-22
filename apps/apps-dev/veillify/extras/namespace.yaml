@@ -1,0 +1,9 @@
+# Kept in git so ArgoCD never sees it as an orphan to prune.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: podcast
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    app.kubernetes.io/name: veillify
