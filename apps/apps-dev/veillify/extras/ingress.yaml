@@ -1,0 +1,73 @@
+# Veillify v2 exposure (the chart's own ingress stays disabled).
+# Private: everything, API included (POST needs the bearer token).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: veillify-private
+  namespace: podcast
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts: [veillify.wheezy.lab]
+      secretName: veillify-server-tls
+  rules:
+    - host: veillify.wheezy.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: veillify-veillify, port: { name: http } }
+---
+# Public: only the feeds, covers and episodes of each show (never /api).
+# Add a path here when you create a new show.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: veillify-public
+  namespace: podcast
+spec:
+  ingressClassName: traefik-pub
+  rules:
+    - host: podcast.wheezy.fr
+      http:
+        paths:
+          - path: /tech-radar
+            pathType: Prefix
+            backend:
+              service: { name: veillify-veillify, port: { name: http } }
+          - path: /cyber-brief
+            pathType: Prefix
+            backend:
+              service: { name: veillify-veillify, port: { name: http } }
+---
+# v1 feed URL (/feed.xml) -> permanent redirect to the v2 tech-radar feed,
+# so existing subscribers follow automatically.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: veillify-legacy-feed
+  namespace: podcast
+spec:
+  redirectRegex:
+    regex: ^https?://[^/]+/feed\.xml$
+    replacement: https://podcast.wheezy.fr/tech-radar/feed.xml
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: veillify-legacy-feed
+  namespace: podcast
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: podcast-veillify-legacy-feed@kubernetescrd
+spec:
+  ingressClassName: traefik-pub
+  rules:
+    - host: podcast.wheezy.fr
+      http:
+        paths:
+          - path: /feed.xml
+            pathType: Exact
+            backend:
+              service: { name: veillify-veillify, port: { name: http } }
