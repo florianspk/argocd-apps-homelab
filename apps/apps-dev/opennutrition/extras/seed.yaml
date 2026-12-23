@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: seed
-          image: ghcr.io/duartesantos8/opennutrition-tools:0.3.0 # même version que l'app
+          image: ghcr.io/duartesantos8/opennutrition-tools:0.3.3 # même version que l'app
           command: [npm, run, db:seed]
           env:
             - name: DATABASE_URL
