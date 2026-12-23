@@ -67,7 +67,7 @@ spec:
               mountPath: /imports
       containers:
         - name: import
-          image: ghcr.io/duartesantos8/opennutrition-tools:0.3.0 # même version que l'app
+          image: ghcr.io/duartesantos8/opennutrition-tools:0.3.3 # même version que l'app
           workingDir: /app
           command:
             - sh
