@@ -27,7 +27,7 @@ spec:
       initContainers:
         # Attendre que l'app ait appliqué ses migrations (elle répond seulement après).
         - name: wait-app
-          image: alpine:3.25.0
+          image: alpine:3.25.1
           command:
             - sh
             - -c
@@ -38,7 +38,7 @@ spec:
             capabilities:
               drop: [ALL]
         - name: download
-          image: alpine:3.25.0
+          image: alpine:3.25.1
           workingDir: /imports
           command:
             - sh
