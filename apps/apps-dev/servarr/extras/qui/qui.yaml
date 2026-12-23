@@ -3,6 +3,9 @@
 # sur le modèle de cleanuparr (PVC linstor-lvm-media, ingress cilium, TLS servarr-server-tls).
 # Compte admin créé au premier accès sur https://qui.wheezy.lab.
 # Session secret : qui-sealed.yaml (sessions conservées entre redémarrages).
+# Cross-seed : /media (volume NFS servarr-jellyfin-media) est monté au même chemin
+# que dans qBittorrent, pour activer « Local file access » et le mode hardlink
+# (base directory /media/cross-seed, même système de fichiers que /media/downloads).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -52,6 +55,7 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        # NFS n'est pas chowné par le kubelet : seul /config (linstor) est concerné.
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
@@ -117,12 +121,19 @@ spec:
               mountPath: /config
             - name: tmp
               mountPath: /tmp
+            - name: media
+              mountPath: /media/
       volumes:
         - name: config
           persistentVolumeClaim:
             claimName: servarr-qui
         - name: tmp
           emptyDir: {}
+        # Volume NFS partagé (RWO non appliqué par nfs-subdir), déjà monté par
+        # qBittorrent, Radarr, Sonarr et Cleanuparr. Fichiers en 1000:1000.
+        - name: media
+          persistentVolumeClaim:
+            claimName: servarr-jellyfin-media
 ---
 apiVersion: v1
 kind: Service
