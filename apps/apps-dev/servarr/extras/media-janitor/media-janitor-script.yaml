@@ -10,6 +10,7 @@ data:
     nouveaux épisodes reste donc active). Si cette activité date de plus de
     MAX_IDLE_DAYS et que personne n'a mis le média en favori, il est supprimé :
       1. torrents associés dans qBittorrent (avec leurs fichiers de téléchargement),
+         y compris leurs cross-seeds ajoutés par qui (voir cross_seeds),
       2. film/série + fichiers dans Radarr/Sonarr (sans exclusion d'import),
       3. média dans Seerr (pour qu'il puisse être redemandé),
     puis la bibliothèque Jellyfin est rafraîchie.
@@ -34,6 +35,8 @@ data:
     SONARR = os.environ.get("SONARR_URL", "http://servarr-sonarr:80")
     SEERR = os.environ.get("SEERR_URL", "http://servarr-seerr:5055")
     QBIT = os.environ.get("QBIT_URL", "http://servarr-qbittorrent-web:8080")
+    # Base directory du mode hardlink de qui (Cross-Seed > Hardlink / Reflink Mode).
+    CROSS_SEED_DIR = os.environ.get("CROSS_SEED_DIR", "/media/cross-seed").rstrip("/")
 
     JELLYFIN_KEY = os.environ["JELLYFIN_API_KEY"]
     RADARR_KEY = os.environ["RADARR_API_KEY"]
@@ -149,20 +152,61 @@ data:
         return candidates
 
 
-    def qbit_hashes():
+    def qbit_torrents():
+        """hash -> torrent (infos qBittorrent) de tous les torrents présents."""
         call("POST", f"{QBIT}/api/v2/auth/login", form={"username": QBIT_USER, "password": QBIT_PASS})
-        return {t["hash"].lower() for t in call("GET", f"{QBIT}/api/v2/torrents/info")}
+        return {t["hash"].lower(): t for t in call("GET", f"{QBIT}/api/v2/torrents/info")}
+
+
+    def _norm_name(name):
+        return "".join(c for c in (name or "").lower() if c.isalnum())
+
+
+    def _norm_path(path):
+        return (path or "").replace("\\", "/").rstrip("/")
+
+
+    def cross_seeds(hashes, live):
+        """Cross-seeds (qui) des torrents `hashes` : hash -> nom.
+
+        qui ajoute un cross-seed soit sur les mêmes fichiers (même content_path),
+        soit, en mode hardlink, dans CROSS_SEED_DIR avec le même nom et la même
+        taille. Supprimer l'original sans eux laisserait des torrents en erreur
+        (fichiers effacés) ou des hardlinks qui gardent la place occupée.
+        Limite : un season pack ajouté en partiel (taille différente) n'est pas repéré.
+        """
+        found = {}
+        for h in hashes:
+            src = live.get(h)
+            if not src:
+                continue
+            src_path = _norm_path(src.get("content_path"))
+            src_name, src_size = _norm_name(src.get("name")), src.get("total_size")
+            for oh, o in live.items():
+                if oh in hashes or oh in found:
+                    continue
+                same_files = src_path and _norm_path(o.get("content_path")) == src_path
+                linked = (_norm_path(o.get("save_path")).startswith(CROSS_SEED_DIR + "/")
+                          or _norm_path(o.get("save_path")) == CROSS_SEED_DIR) \
+                    and o.get("total_size") == src_size and _norm_name(o.get("name")) == src_name
+                if same_files or linked:
+                    found[oh] = o.get("name")
+        return found
 
 
     def delete_media(m, arr_item, arr, history_path, delete_path, seerr_kind, tmdb, live):
         size = (arr_item.get("statistics") or {}).get("sizeOnDisk", arr_item.get("sizeOnDisk", 0))
-        hashes = sorted({h["downloadId"].lower() for h in arr("GET", history_path)
-                         if h.get("downloadId")} & live)
+        hashes = {h["downloadId"].lower() for h in arr("GET", history_path)
+                  if h.get("downloadId")} & live.keys()
+        extra = cross_seeds(hashes, live)
+        hashes = sorted(hashes | extra.keys())
         info = {}
         if tmdb:
             info = (seerr("GET", f"{seerr_kind}/{tmdb}") or {}).get("mediaInfo") or {}
         print(f"-> {m['name']} : {size / 1e9:.1f} Go, {len(hashes)} torrent(s), "
               f"Seerr media id={info.get('id')}")
+        for name in sorted(extra.values()):
+            print(f"     + cross-seed : {name}")
         if not DRY_RUN:
             if hashes:
                 call("POST", f"{QBIT}/api/v2/torrents/delete",
@@ -184,7 +228,7 @@ data:
         if CLEAN_MOVIES:
             movies = select(collect(users, "Movie"), cutoff, "Films")
             if movies:
-                live = live if live is not None else qbit_hashes()
+                live = live if live is not None else qbit_torrents()
                 by_tmdb = {r["tmdbId"]: r for r in radarr("GET", "movie")}
                 for m in movies:
                     tmdb = m["ids"].get("Tmdb")
@@ -200,7 +244,7 @@ data:
         if CLEAN_SERIES and SONARR_KEY:
             series = select(collect(users, "Series"), cutoff, "Séries")
             if series:
-                live = live if live is not None else qbit_hashes()
+                live = live if live is not None else qbit_torrents()
                 all_series = sonarr("GET", "series")
                 by_tvdb = {s["tvdbId"]: s for s in all_series if s.get("tvdbId")}
                 by_tmdb = {s["tmdbId"]: s for s in all_series if s.get("tmdbId")}
