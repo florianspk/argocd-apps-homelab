@@ -1,0 +1,15 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: qui
+  namespace: servarr
+spec:
+  encryptedData:
+    QUI__SESSION_SECRET: AgBPZgfB4+vuP34NPph18dkx+1/k90MqL1jaNY/0HlWyLAns2mYw+5z3OHmx2ydmJrOXHYSCbGYH5NCfAEuCS41dNI+qUGhmgyxtJNWMAhXM/VtN37tBRLKsxgq4jnRjbK4sZ6ANXDajm89MB3Qodk/y3ZU/MEqud7l/hkRDxsp0qfTLMlma4ndHDN6hpC3YJI0ikxP8achG/LyXZrMw5WIyyF5ISkMQavt4fYODP7AdLngJfR1ttKDMpI5GuEWC+HLJFjfttQ58sk5SlejctDC+oZ+xb9jX4EXo/4ZGoSy+BicT9Nur5Unh4R0+JvHBV39+JtsGQD/mibuRHWO1SiPB4EUubpY12qiWI99ylHyxgZrNqGpLVTIR4otEakhXs3NTQl9X/8kaYcyXpKHN7cHtvbfqG7Q5tOfBOqA7bu6gTRxXRuVIXa4OMjUVwZm5zJQt2hQV3Ujpw1efmRBP1NwyBhjz0f17/q7T8tDM5edqlyusl1y21nD3CGG193H99Haf+F11mKQQ4wNC0ZwXvtjBjyUT7YJXYwA4Zg/+Z5Sqfh+vtUEW3SO4+nyxh79q5qbVmiygNHxRBeXC8et7vaDDZiThF7OcQI07eGGqUuz61/NfHGw1D8diQTOomvw+VnJhUbKVHd9yN6kTr+qaJG/A6xChG0G3egtEKaOrctSr7otPiKRe2p6RokYxRkUcRwRnP53n69Avdb3Q/Urw1mCXXeOpb1siNp+aEr06MGweQK9ykujv77pGgAUbw3H719TFcrGbGACyH57fU9tnhSRn
+  template:
+    metadata:
+      creationTimestamp: null
+      name: qui
+      namespace: servarr
+
