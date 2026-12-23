@@ -1,13 +1,49 @@
 {
-  "regexManagers": [
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^apps/.+/extras/.+\\.ya?ml$/", "/^bootstrap/.+\\.ya?ml$/"]
+  },
+  "argocd": {
+    "managerFilePatterns": ["/^bootstrap/cluster-resources/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
     {
-      "fileMatch": ["\\.json$"],
+      "description": "Charts Helm classiques des config.json (dépôt HTTP)",
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.json$/"],
       "matchStrings": [
-        "\"chartRepoURL\":\\s*\"(?<registryUrl>[^\"]+)\",\\s*\"chart\":\\s*\"(?<depName>[^\"]+)\",\\s*\"chartVersion\":\\s*\"(?<currentValue>[^\"]+)\""
+        "\"chartRepoURL\":\\s*\"(?<registryUrl>https?://[^\"]+)\",\\s*\"chart\":\\s*\"(?<depName>[^\"]+)\",\\s*\"chartVersion\":\\s*\"(?<currentValue>[^\"]+)\""
       ],
-      "datasourceTemplate": "helm",
-      "depNameTemplate": "{{depName}}",
-      "registryUrlTemplate": "{{registryUrl}}"
+      "datasourceTemplate": "helm"
+    },
+    {
+      "description": "Charts Helm OCI des config.json (ex. ghcr.io/immich-app/immich-charts)",
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.json$/"],
+      "matchStrings": [
+        "\"chartRepoURL\":\\s*\"(?<registry>[a-z0-9.-]+\\.[a-z]+/[^\"]+)\",\\s*\"chart\":\\s*\"(?<chart>[^\"]+)\",\\s*\"chartVersion\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "{{{registry}}}/{{{chart}}}"
+    },
+    {
+      "description": "CRDs installés depuis une release GitHub (ex. gateway-api)",
+      "customType": "regex",
+      "managerFilePatterns": ["/kustomization\\.ya?ml$/"],
+      "matchStrings": [
+        "https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>v[^/]+)/"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Client pg_dump des backups : rester sur la majeure du serveur PostgreSQL",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
