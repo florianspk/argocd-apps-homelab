@@ -30,6 +30,7 @@ dashboard homelab-raspberry     raspberry-pi.json   grafana-dashboard-homelab-ra
 dashboard homelab-nas           nas.json            grafana-dashboard-homelab-nas           dashboard-nas.yaml
 dashboard homelab-llm           llm.json            grafana-dashboard-homelab-llm           dashboard-llm.yaml
 dashboard homelab-cloudflare    cloudflare.json     grafana-dashboard-homelab-cloudflare    dashboard-cloudflare.yaml
+dashboard homelab-qbittorrent   qbittorrent.json    grafana-dashboard-homelab-qbittorrent   dashboard-qbittorrent.yaml
 
 api "/api/v1/provisioning/alert-rules/export?folderUid=homelab&format=json" > "$tmp/homelab-rules.json"
 yq -r '.data."homelab-notifications.json"' < alerting-homelab.yaml > "$tmp/homelab-notifications.json"
