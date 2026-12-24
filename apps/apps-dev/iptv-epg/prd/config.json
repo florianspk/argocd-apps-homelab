@@ -1,0 +1,12 @@
+{
+  "appName": "iptv-epg",
+  "env": "prd",
+  "destNamespace": "servarr",
+  "destServer": "https://kubernetes.default.svc",
+  "chartRepoURL": "https://bjw-s-labs.github.io/helm-charts",
+  "chart": "app-template",
+  "chartVersion": "5.*",
+  "valuesPath": "dev/iptv-epg/values.yaml",
+  "valuesGitRepo": "git@github.com:florianspk/values-apps.git",
+  "valuesGitRef": "HEAD"
+}
