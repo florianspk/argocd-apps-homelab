@@ -58,7 +58,7 @@ spec:
                 - {name: ca, mountPath: /ca, readOnly: true}
           containers:
             - name: upload
-              image: rclone/rclone:1.71.2
+              image: rclone/rclone:1.76.1
               command: ["sh", "-euc"]
               args:
                 - |
