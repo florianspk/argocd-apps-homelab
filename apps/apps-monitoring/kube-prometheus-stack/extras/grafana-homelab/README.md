@@ -12,7 +12,8 @@ Dashboards et alerting du dossier Grafana **Homelab**, provisionnés par les sid
 | `dashboard-nas.yaml` | Dashboard *NAS Asustor* (`homelab-nas`) : RAID, SMART/températures des disques, volume1, Garage (S3) | idem |
 | `dashboard-llm.yaml` | Dashboard *LLM-01* (`homelab-llm`) : llm-01 (Ollama), GPU GTX 1060 (utilisation, VRAM, température, conso), CPU/RAM/disque, SMART, MAJ apt / reboot requis | idem |
 | `dashboard-cloudflare.yaml` | Dashboard *Cloudflare* (`homelab-cloudflare`) : attaques bloquées, trafic, erreurs, tunnel | idem |
-| `alerting-homelab.yaml` | 53 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`, 8 Cloudflare `homelab-cloudflare`, 4 Velero `homelab-velero`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
+| `dashboard-qbittorrent.yaml` | Dashboard *qBittorrent* (`homelab-qbittorrent`) : connexion, erreurs, envoi, espace libre, débits, ratio, seeders/leechers. Adapté du dashboard de qbittorrent-exporter | idem |
+| `alerting-homelab.yaml` | 58 règles d'alerte (dont 11 Proxmox `homelab-proxmox`, 7 Raspberry Pi `homelab-raspberry`, 9 NAS/Garage `homelab-nas`, 8 Cloudflare `homelab-cloudflare`, 4 Velero `homelab-velero`, 5 qBittorrent `homelab-qbittorrent`), contact point `discord`, notification policy, template `homelab-discord` | label `grafana_alert=1` |
 | `grafana-discord-webhook-sealed.yaml` | SealedSecret du webhook Discord (à créer, voir ci-dessous) | env `DISCORD_WEBHOOK_URL` |
 | `garage-metrics-token-sealed.yaml` | SealedSecret du `metrics_token` de Garage (scrape `/metrics`) | `prometheusSpec.secrets` → `/etc/prometheus/secrets/garage-metrics-token/token` |
 
@@ -195,4 +196,27 @@ read -rs CF && printf %s "$CF" | kubectl create secret generic cloudflare-export
   --from-file=CF_API_TOKEN=/dev/stdin --dry-run=client -o yaml \
 | kubeseal --controller-namespace kube-system --controller-name sealed-secrets -o yaml \
 > ../../../cloudflare-exporter/extras/cloudflare-exporter-token-sealed.yaml
+```
+
+## qBittorrent (servarr)
+
+Métriques via [`qbittorrent-exporter`](../../../../apps-dev/servarr/extras/qbittorrent-exporter) (martabal/qbittorrent-exporter),
+namespace `servarr`, ServiceMonitor `release: kube-prometheus-stack`. Auth par la clé API de la WebUI (qBittorrent >= 5.2).
+
+| Alerte | Seuil |
+|---|---|
+| qBittorrent injoignable | aucune métrique pendant 10 min (critical) |
+| qBittorrent pas connecté | `connection_status` firewalled/disconnected pendant 15 min : redirection de port PIA perdue ou VPN coupé |
+| Torrents en erreur | `error` / `missingFiles` pendant 15 min |
+| qBittorrent n'envoie plus rien | 0 octet envoyé en 48 h alors que des torrents partagent (attend 48 h de données) |
+| Disque presque plein | moins de 50 Go libres pendant 30 min |
+
+Si la clé API est régénérée dans qBittorrent (Options > WebUI), resceller :
+
+```bash
+kubectl -n servarr exec deploy/servarr-qbittorrent -c servarr -- grep '^APIKey=' /config/qBittorrent/qBittorrent.conf \
+| sed 's/^APIKey=//' | tr -d '\r\n' \
+| kubectl create secret generic qbittorrent-exporter -n servarr --from-file=QBITTORRENT_API_KEY=/dev/stdin --dry-run=client -o yaml \
+| kubeseal --controller-namespace kube-system --controller-name sealed-secrets -o yaml \
+> ../../../../apps-dev/servarr/extras/qbittorrent-exporter/qbittorrent-exporter-sealed.yaml
 ```

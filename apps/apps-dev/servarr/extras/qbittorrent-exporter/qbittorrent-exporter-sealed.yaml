@@ -1,0 +1,15 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: qbittorrent-exporter
+  namespace: servarr
+spec:
+  encryptedData:
+    QBITTORRENT_API_KEY: AgCo/yn9Qe9H0z/SeeedhFq5HrMpWuPlVX4yu3Pzi0dtOL/dOku/1eh4YL1w75bXKmPPVbyCCW76CzkO2F9hk8v2eCQWB3sbApYouWhbNHbr5N8JeoyMavML0QNVqlShrBgi5JkxzD6M59ZHhkakP7t9+h+GUlOeebtp8bo/s652cto8bEPF9plGZOfXUmm8DJwFs0GoCS9K4CD84QxjBi024U5tpZtZd4o8y/k4gmaL4KV2FpceKFx/61CCrTtpXxkl1kkUmim7gC6GnnyQGsbx8zKwZuOoq/NTIAYmTeo6lo7qtNpX6Vv7ILcN5BKm692cVQUss2xG2awezaRZb0LsO/niGe/K5kTIRpCUiTwR2N3fSqfunm2UL0WcG/zS8s8TOqdhop/pdggOtxP30sFze1nMSi/HAyyog3Z5/heAbFfu1EvBlaHEnIbEP8OacYw2houJ131eZn/ayg0o6qDgxeQEtd64M3M7ztUNxW9Vke5hsfiV2JQaRVKU4Mtp0uF+lEyGNL/S9ewSoOjacdlUe+PPiHSGtZcS3wVxr34hF+YiBgNJC99pVPs8QeehuyCvim4+VX1U+xE0NaBN+EdspV33X2pogqix/f7YfFwgbHoA4aWzwP6ofUxvHcNwzDsZT9/PP932KxaqZop9o3uGgVrv9aeZglr5AoY3OZUddOGFaE4mQ3/MrIYzdUNGRVYcK4rTa0cfEAGJ/9VvqlgoxmelmuW9yo4YG9qn4ZDjVg==
+  template:
+    metadata:
+      creationTimestamp: null
+      name: qbittorrent-exporter
+      namespace: servarr
+
