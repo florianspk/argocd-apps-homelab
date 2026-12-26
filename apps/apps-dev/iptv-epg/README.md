@@ -26,8 +26,11 @@ python3 apps/apps-dev/iptv-epg/hack/build-channels.py
 ```
 
 Le script prend tous les `tvg-id` des playlists `fr.m3u` et `fra.m3u`, et pour chacun la
-première source qui le connaît : programme-tv.net, puis Orange, puis SFR. Le pod redémarre
-tout seul quand la ConfigMap change (Reloader).
+première source qui le connaît : SFR (image et résumé pour chaque programme), puis
+programme-tv.net (sans images). Orange est exclu : le site coupe les connexions du grabber.
+Le pod redémarre tout seul quand la ConfigMap change (Reloader).
+
+Logos des chaînes : ils viennent du `tvg-logo` de la playlist et du `<icon>` du guide.
 
 ## Mises à jour de l'image
 
