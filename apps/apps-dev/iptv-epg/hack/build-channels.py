@@ -19,15 +19,17 @@ PLAYLISTS = [
 ]
 RAW = "https://raw.githubusercontent.com/iptv-org/epg/master/sites"
 SOURCES = [  # ordre de préférence
-    f"{RAW}/programme-tv.net/programme-tv.net.channels.xml",
-    f"{RAW}/chaines-tv.orange.fr/chaines-tv.orange.fr.channels.xml",
+    # SFR : une image (paysage) et un résumé pour chaque programme
     f"{RAW}/tv.sfr.fr/tv.sfr.fr.channels.xml",
+    # programme-tv.net : pas d'images (le parseur upstream n'en trouve plus), en complément
+    f"{RAW}/programme-tv.net/programme-tv.net.channels.xml",
+    # chaines-tv.orange.fr retiré : le site coupe les connexions du grabber (ECONNRESET)
 ]
 OUT = Path(__file__).resolve().parent.parent / "extras" / "iptv-epg-channels.yaml"
 HEADER = """\
 # Chaînes dont iptv-org/epg récupère les programmes (monté dans /epg/public/channels.xml).
 # xmltv_id = tvg-id exact des playlists iptv-org (fr.m3u / fra.m3u) : Jellyfin associe
-# les chaînes tout seul. Source : programme-tv.net, sinon Orange, sinon SFR.
+# les chaînes tout seul. Source : SFR (images des programmes), sinon programme-tv.net.
 # Régénérer : voir ../README.md
 apiVersion: v1
 kind: ConfigMap

@@ -1,6 +1,6 @@
 # Chaînes dont iptv-org/epg récupère les programmes (monté dans /epg/public/channels.xml).
 # xmltv_id = tvg-id exact des playlists iptv-org (fr.m3u / fra.m3u) : Jellyfin associe
-# les chaînes tout seul. Source : programme-tv.net, sinon Orange, sinon SFR.
+# les chaînes tout seul. Source : SFR (images des programmes), sinon programme-tv.net.
 # Régénérer : voir ../README.md
 apiVersion: v1
 kind: ConfigMap
@@ -11,149 +11,144 @@ data:
   channels.xml: |
     <?xml version="1.0" encoding="UTF-8"?>
     <channels>
-      <channel site="programme-tv.net" site_id="13eme-rue-26" lang="fr" xmltv_id="13emeRue.fr@SD">13eme RUE</channel>
-      <channel site="chaines-tv.orange.fr" site_id="340" lang="fr" xmltv_id="2MMonde.ma@SD">2M MONDE</channel>
-      <channel site="programme-tv.net" site_id="6ter-202" lang="fr" xmltv_id="6ter.fr@SD">6ter</channel>
-      <channel site="programme-tv.net" site_id="ab-1-31" lang="fr" xmltv_id="AB1.fr@SD">AB 1</channel>
-      <channel site="programme-tv.net" site_id="action-32" lang="fr" xmltv_id="Action.fr@SD">Action</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90239" lang="fr" xmltv_id="Africa24.fr@SD">AFRICA 24</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90360" lang="fr" xmltv_id="AlpedHuezTV.fr@SD">ALPE D'HUEZ TELEVISION</channel>
-      <channel site="programme-tv.net" site_id="animaux-33" lang="fr" xmltv_id="Animaux.fr@SD">Animaux</channel>
-      <channel site="programme-tv.net" site_id="arte-337" lang="fr" xmltv_id="arte.fr@SD">Arte</channel>
-      <channel site="programme-tv.net" site_id="automoto-89" lang="fr" xmltv_id="Automotolachaine.fr@SD">Automoto</channel>
-      <channel site="programme-tv.net" site_id="bein-sports-1-183" lang="fr" xmltv_id="beINSports1.qa@France">beIN SPORTS 1</channel>
-      <channel site="programme-tv.net" site_id="bein-sports-2-184" lang="fr" xmltv_id="beINSports2.qa@France">beIN SPORTS 2</channel>
+      <channel site="tv.sfr.fr" site_id="2" lang="fr" xmltv_id="13emeRue.fr@SD">13ème rue</channel>
+      <channel site="tv.sfr.fr" site_id="340" lang="fr" xmltv_id="2MMonde.ma@SD">2M Maroc</channel>
+      <channel site="tv.sfr.fr" site_id="1403" lang="fr" xmltv_id="6ter.fr@SD">6ter</channel>
+      <channel site="tv.sfr.fr" site_id="5" lang="fr" xmltv_id="AB1.fr@SD">AB1</channel>
+      <channel site="tv.sfr.fr" site_id="10" lang="fr" xmltv_id="Action.fr@SD">Action</channel>
+      <channel site="tv.sfr.fr" site_id="561" lang="fr" xmltv_id="Africa24.fr@SD">Africa 24</channel>
+      <channel site="tv.sfr.fr" site_id="12" lang="fr" xmltv_id="Animaux.fr@SD">Animaux</channel>
+      <channel site="tv.sfr.fr" site_id="111" lang="fr" xmltv_id="arte.fr@SD">Arte</channel>
+      <channel site="tv.sfr.fr" site_id="15" lang="fr" xmltv_id="Automotolachaine.fr@SD">Auto Moto</channel>
+      <channel site="tv.sfr.fr" site_id="1290" lang="fr" xmltv_id="beINSports1.qa@France">beIN SPORTS 1</channel>
+      <channel site="tv.sfr.fr" site_id="1304" lang="fr" xmltv_id="beINSports2.qa@France">beIN SPORTS 2</channel>
       <channel site="tv.sfr.fr" site_id="574" lang="fr" xmltv_id="BerbereTV.fr@SD">Berbère TV</channel>
       <channel site="tv.sfr.fr" site_id="4092" lang="fr" xmltv_id="BFM2.fr@HD">BFM2</channel>
       <channel site="tv.sfr.fr" site_id="3460" lang="fr" xmltv_id="BFMAlsace.fr@SD">BFM ALSACE</channel>
-      <channel site="programme-tv.net" site_id="bfm-business-232" lang="fr" xmltv_id="BFMBusiness.fr@SD">BFM Business</channel>
+      <channel site="tv.sfr.fr" site_id="1073" lang="fr" xmltv_id="BFMBusiness.fr@SD">BFM Business</channel>
       <channel site="tv.sfr.fr" site_id="3291" lang="fr" xmltv_id="BFMCotedAzur.fr@SD">BFM NICE COTE D'AZUR</channel>
       <channel site="tv.sfr.fr" site_id="3165" lang="fr" xmltv_id="BFMDICIAlpesduSud.fr@SD">BFM DICI ALPES DU SUD</channel>
       <channel site="tv.sfr.fr" site_id="3164" lang="fr" xmltv_id="BFMDICIHauteProvence.fr@SD">BFM DICI HAUTE-PROVENCE</channel>
       <channel site="tv.sfr.fr" site_id="930" lang="fr" xmltv_id="BFMGrandLille.fr@SD">BFM Grand Lille</channel>
       <channel site="tv.sfr.fr" site_id="2317" lang="fr" xmltv_id="BFMGrandLittoral.fr@SD">BFM Grand Littoral</channel>
-      <channel site="programme-tv.net" site_id="bfm-lyon-metropole-364" lang="fr" xmltv_id="BFMLyon.fr@SD">BFM Lyon Métropole</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90342" lang="fr" xmltv_id="BFMMarseille.fr@SD">BFM MARSEILLE PROVENCE</channel>
+      <channel site="tv.sfr.fr" site_id="116" lang="fr" xmltv_id="BFMLyon.fr@SD">BFM Lyon</channel>
+      <channel site="tv.sfr.fr" site_id="3289" lang="fr" xmltv_id="BFMMarseille.fr@SD">BFM MARSEILLE PROVENCE</channel>
       <channel site="tv.sfr.fr" site_id="3557" lang="fr" xmltv_id="BFMNormandie.fr@SD">BFM Normandie</channel>
-      <channel site="chaines-tv.orange.fr" site_id="481" lang="fr" xmltv_id="BFMTV.fr@SD">BFM TV</channel>
+      <channel site="tv.sfr.fr" site_id="481" lang="fr" xmltv_id="BFMTV.fr@SD">BFM TV</channel>
       <channel site="tv.sfr.fr" site_id="3290" lang="fr" xmltv_id="BFMVar.fr@SD">BFM TOULON VAR</channel>
-      <channel site="programme-tv.net" site_id="canal-j-40" lang="fr" xmltv_id="CanalJ.fr@SD">Canal J</channel>
+      <channel site="tv.sfr.fr" site_id="32" lang="fr" xmltv_id="CanalJ.fr@SD">Canal J</channel>
       <channel site="programme-tv.net" site_id="canalplus-2" lang="fr" xmltv_id="CanalPlus.fr@SD">Canal+</channel>
-      <channel site="chaines-tv.orange.fr" site_id="3779" lang="fr" xmltv_id="CanalPlusBoxOffice.fr@French">CANAL+BOX OFFICE</channel>
-      <channel site="programme-tv.net" site_id="canalplus-docs-9501" lang="fr" xmltv_id="CanalPlusDocs.fr@SD">Canal+ Docs</channel>
-      <channel site="chaines-tv.orange.fr" site_id="3501" lang="fr" xmltv_id="CanalPlusFoot.fr@SD">CANAL+FOOT</channel>
+      <channel site="tv.sfr.fr" site_id="3779" lang="fr" xmltv_id="CanalPlusBoxOffice.fr@French">CANAL+ BOX OFFICE</channel>
+      <channel site="tv.sfr.fr" site_id="3347" lang="fr" xmltv_id="CanalPlusDocs.fr@SD">CANAL+ DOCS</channel>
+      <channel site="tv.sfr.fr" site_id="3501" lang="fr" xmltv_id="CanalPlusFoot.fr@SD">CANAL+ FOOT</channel>
       <channel site="tv.sfr.fr" site_id="3770" lang="fr" xmltv_id="CannesLerinsTV.fr@SD">Cannes Lérins TV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90550" lang="fr" xmltv_id="CGTNFrench.cn@SD">CGTN Français</channel>
-      <channel site="programme-tv.net" site_id="chasse-et-peche-42" lang="fr" xmltv_id="ChassePeche.fr@SD">Chasse et pêche</channel>
-      <channel site="programme-tv.net" site_id="cineplus-classic-44" lang="fr" xmltv_id="CinePlusClassic.fr@SD">Ciné+ Classic</channel>
-      <channel site="programme-tv.net" site_id="cineplus-emotion-45" lang="fr" xmltv_id="CinePlusEmotion.fr@SD">Ciné+ Emotion</channel>
-      <channel site="programme-tv.net" site_id="cineplus-frisson-47" lang="fr" xmltv_id="CinePlusFrisson.fr@SD">Ciné+ Frisson</channel>
-      <channel site="programme-tv.net" site_id="cnews-30" lang="fr" xmltv_id="CNews.fr@SD">CNEWS</channel>
-      <channel site="programme-tv.net" site_id="comedy-central-472" lang="fr" xmltv_id="ComedyCentral.fr@SD">Comedy Central</channel>
-      <channel site="programme-tv.net" site_id="crime-district-363" lang="fr" xmltv_id="CrimeDistrict.fr@SD">Crime District</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90594" lang="fr" xmltv_id="CRTV.cm@SD">CRTV</channel>
-      <channel site="programme-tv.net" site_id="cstar-28" lang="fr" xmltv_id="CStar.fr@SD">CSTAR</channel>
-      <channel site="programme-tv.net" site_id="discovery-channel-54" lang="fr" xmltv_id="DiscoveryChannel.fr@SD">Discovery Channel</channel>
+      <channel site="programme-tv.net" site_id="cartoon-network-41" lang="fr" xmltv_id="CartoonNetworkCEE.uk@France">Cartoon Network</channel>
+      <channel site="tv.sfr.fr" site_id="774" lang="fr" xmltv_id="CGTNFrench.cn@SD">CGTN-Français</channel>
+      <channel site="tv.sfr.fr" site_id="38" lang="fr" xmltv_id="ChassePeche.fr@SD">Chasse et Pêche</channel>
+      <channel site="tv.sfr.fr" site_id="287" lang="fr" xmltv_id="CinePlusClassic.fr@SD">CINE+ classic</channel>
+      <channel site="tv.sfr.fr" site_id="283" lang="fr" xmltv_id="CinePlusEmotion.fr@SD">CINE+ émotion</channel>
+      <channel site="tv.sfr.fr" site_id="284" lang="fr" xmltv_id="CinePlusFrisson.fr@SD">CINE+ frisson</channel>
+      <channel site="tv.sfr.fr" site_id="226" lang="fr" xmltv_id="CNews.fr@SD">CNews</channel>
+      <channel site="tv.sfr.fr" site_id="2752" lang="fr" xmltv_id="ComedyCentral.fr@SD">Comedy Central</channel>
+      <channel site="tv.sfr.fr" site_id="2037" lang="fr" xmltv_id="CrimeDistrict.fr@SD">Crime District</channel>
+      <channel site="tv.sfr.fr" site_id="571" lang="fr" xmltv_id="CRTV.cm@SD">CRTV</channel>
+      <channel site="tv.sfr.fr" site_id="458" lang="fr" xmltv_id="CStar.fr@SD">CStar</channel>
+      <channel site="tv.sfr.fr" site_id="400" lang="fr" xmltv_id="DiscoveryChannel.fr@SD">Discovery Channel</channel>
+      <channel site="tv.sfr.fr" site_id="58" lang="fr" xmltv_id="DisneyChannel.fr@SD">DISNEY CHANNEL</channel>
       <channel site="programme-tv.net" site_id="disney-junior-166" lang="fr" xmltv_id="DisneyJr.fr@SD">Disney Junior</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90511" lang="fr" xmltv_id="EchoroukTV.dz@SD">ECHOROUK TV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90510" lang="fr" xmltv_id="EnnaharTV.dz@SD">ENNAHAR TV</channel>
-      <channel site="programme-tv.net" site_id="equidia-59" lang="fr" xmltv_id="Equidia.fr@SD">Equidia</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90589" lang="fr" xmltv_id="EspaceTV.gn@SD">ESPACE TV</channel>
-      <channel site="programme-tv.net" site_id="euronews-62" lang="fr" xmltv_id="EuronewsFrench.fr@SD">Euronews</channel>
-      <channel site="programme-tv.net" site_id="eurosport-1-5" lang="fr" xmltv_id="Eurosport1.fr@France">Eurosport 1</channel>
-      <channel site="programme-tv.net" site_id="eurosport-2-63" lang="fr" xmltv_id="Eurosport2.fr@France">Eurosport 2</channel>
-      <channel site="programme-tv.net" site_id="france-2-6" lang="fr" xmltv_id="France2.fr@SD">France 2</channel>
-      <channel site="programme-tv.net" site_id="france-24-142" lang="fr" xmltv_id="France24.fr@French">France 24</channel>
+      <channel site="tv.sfr.fr" site_id="1550" lang="fr" xmltv_id="EchoroukTV.dz@SD">Echorouk TV</channel>
+      <channel site="tv.sfr.fr" site_id="1551" lang="fr" xmltv_id="EnnaharTV.dz@SD">Ennahar TV</channel>
+      <channel site="tv.sfr.fr" site_id="64" lang="fr" xmltv_id="Equidia.fr@SD">Equidia</channel>
+      <channel site="tv.sfr.fr" site_id="140" lang="fr" xmltv_id="EuronewsFrench.fr@SD">Euronews Fra</channel>
+      <channel site="tv.sfr.fr" site_id="76" lang="fr" xmltv_id="Eurosport1.fr@France">EUROSPORT 1 HD</channel>
+      <channel site="tv.sfr.fr" site_id="439" lang="fr" xmltv_id="Eurosport2.fr@France">EUROSPORT 2 HD</channel>
+      <channel site="tv.sfr.fr" site_id="4" lang="fr" xmltv_id="France2.fr@SD">France 2</channel>
+      <channel site="tv.sfr.fr" site_id="529" lang="fr" xmltv_id="France24.fr@French">France 24</channel>
       <channel site="programme-tv.net" site_id="france-3-cote-dazur-285" lang="fr" xmltv_id="France3.fr@CotedAzur">France 3 Côte d'Azur</channel>
-      <channel site="programme-tv.net" site_id="france-3-lorraine-290" lang="fr" xmltv_id="France3.fr@Lorraine">France 3 Lorraine</channel>
-      <channel site="programme-tv.net" site_id="france-4-8" lang="fr" xmltv_id="France4.fr@SD">France 4</channel>
-      <channel site="programme-tv.net" site_id="france-5-9" lang="fr" xmltv_id="France5.fr@SD">France 5</channel>
-      <channel site="chaines-tv.orange.fr" site_id="2111" lang="fr" xmltv_id="Franceinfo.fr@SD">FRANCEINFO:</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90405" lang="fr" xmltv_id="FUSIONTV.mq@SD">FUSION TV</channel>
-      <channel site="programme-tv.net" site_id="gulli-29" lang="fr" xmltv_id="Gulli.fr@SD">Gulli</channel>
-      <channel site="programme-tv.net" site_id="histoire-tv-72" lang="fr" xmltv_id="HistoireTV.fr@SD">Histoire TV</channel>
-      <channel site="programme-tv.net" site_id="i24news-243" lang="fr" xmltv_id="i24NEWSFrench.il@SD">I24news</channel>
+      <channel site="tv.sfr.fr" site_id="1936" lang="fr" xmltv_id="France3.fr@Lorraine">France 3 Lorraine</channel>
+      <channel site="tv.sfr.fr" site_id="78" lang="fr" xmltv_id="France4.fr@SD">France 4</channel>
+      <channel site="tv.sfr.fr" site_id="47" lang="fr" xmltv_id="France5.fr@SD">France 5</channel>
+      <channel site="tv.sfr.fr" site_id="2111" lang="fr" xmltv_id="Franceinfo.fr@SD">franceinfo:</channel>
+      <channel site="tv.sfr.fr" site_id="482" lang="fr" xmltv_id="Gulli.fr@SD">Gulli</channel>
+      <channel site="tv.sfr.fr" site_id="88" lang="fr" xmltv_id="HistoireTV.fr@SD">Histoire TV</channel>
+      <channel site="tv.sfr.fr" site_id="781" lang="fr" xmltv_id="i24NEWSFrench.il@SD">i24 News</channel>
       <channel site="tv.sfr.fr" site_id="1724" lang="fr" xmltv_id="ILTV.fr@SD">ILTV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90516" lang="fr" xmltv_id="IqraaAfricaEurope.sa@SD">IQRAA INTERNATIONAL</channel>
-      <channel site="programme-tv.net" site_id="kto-68" lang="fr" xmltv_id="KTO.fr@SD">KTO</channel>
+      <channel site="tv.sfr.fr" site_id="3549" lang="fr" xmltv_id="IqraaAfricaEurope.sa@SD">Iqraa International</channel>
+      <channel site="tv.sfr.fr" site_id="110" lang="fr" xmltv_id="KTO.fr@SD">KTO</channel>
       <channel site="programme-tv.net" site_id="la-une-144" lang="fr" xmltv_id="LaUne.be@SD">La Une</channel>
-      <channel site="programme-tv.net" site_id="lci-la-chaine-info-78" lang="fr" xmltv_id="LCI.fr@SD">LCI - La Chaîne Info</channel>
-      <channel site="programme-tv.net" site_id="la-chaine-parlementaire-11" lang="fr" xmltv_id="LCP.fr@SD">La Chaîne parlementaire</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90345" lang="fr" xmltv_id="LeFigaroTVIledeFrance.fr@SD">LE FIGARO TV IDF</channel>
-      <channel site="programme-tv.net" site_id="lequipe-204" lang="fr" xmltv_id="LEquipe.fr@SD">L'Equipe</channel>
-      <channel site="chaines-tv.orange.fr" site_id="531" lang="en" xmltv_id="LuxeTV.lu@SD">LUXE TV</channel>
-      <channel site="programme-tv.net" site_id="m6-12" lang="fr" xmltv_id="M6.fr@HD">M6</channel>
-      <channel site="programme-tv.net" site_id="m6-music-80" lang="fr" xmltv_id="M6Music.fr@SD">M6 Music</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90399" lang="fr" xmltv_id="MadrasFMTV.gp@SD">MADRAS FM TV</channel>
-      <channel site="programme-tv.net" site_id="mangas-82" lang="fr" xmltv_id="Mangas.fr@SD">Mangas</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90347" lang="fr" xmltv_id="Matele.be@SD">MATÉLÉ</channel>
+      <channel site="tv.sfr.fr" site_id="112" lang="fr" xmltv_id="LCI.fr@SD">LCI</channel>
+      <channel site="tv.sfr.fr" site_id="234" lang="fr" xmltv_id="LCP.fr@SD">LCP-Public Sénat</channel>
+      <channel site="tv.sfr.fr" site_id="863" lang="fr" xmltv_id="LeFigaroTVIledeFrance.fr@SD">Figaro TV IDF</channel>
+      <channel site="tv.sfr.fr" site_id="1401" lang="fr" xmltv_id="LEquipe.fr@SD">L'équipe</channel>
+      <channel site="tv.sfr.fr" site_id="531" lang="fr" xmltv_id="LuxeTV.lu@SD">Luxe TV</channel>
+      <channel site="tv.sfr.fr" site_id="118" lang="fr" xmltv_id="M6.fr@HD">M6</channel>
+      <channel site="tv.sfr.fr" site_id="453" lang="fr" xmltv_id="M6Music.fr@SD">M6 Music</channel>
+      <channel site="tv.sfr.fr" site_id="6" lang="fr" xmltv_id="Mangas.fr@SD">Mangas</channel>
+      <channel site="tv.sfr.fr" site_id="393" lang="fr" xmltv_id="Matele.be@SD">Vià MATÉLÉ</channel>
       <channel site="programme-tv.net" site_id="mcm-top-86" lang="fr" xmltv_id="MCMTop.fr@SD">MCM Top</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90242" lang="fr" xmltv_id="Medi1TVAfrique.ma@SD">MEDI 1 TV</channel>
-      <channel site="programme-tv.net" site_id="melody-179" lang="fr" xmltv_id="Melody.fr@SD">Melody</channel>
-      <channel site="programme-tv.net" site_id="mezzo-88" lang="fr" xmltv_id="Mezzo.fr@SD">Mezzo</channel>
-      <channel site="chaines-tv.orange.fr" site_id="2353" lang="fr" xmltv_id="MGGTV.fr@SD">MGG TV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90351" lang="fr" xmltv_id="MoselleTV.fr@SD">MOSELLE TV</channel>
-      <channel site="programme-tv.net" site_id="mtv-96" lang="fr" xmltv_id="MTV.fr@SD">MTV</channel>
-      <channel site="programme-tv.net" site_id="myzen-tv-381" lang="fr" xmltv_id="MyZenTV.fr@SD">MyZen.tv</channel>
+      <channel site="tv.sfr.fr" site_id="665" lang="fr" xmltv_id="Medi1TVAfrique.ma@SD">Medi 1 TV</channel>
+      <channel site="tv.sfr.fr" site_id="265" lang="fr" xmltv_id="Melody.fr@SD">Melody TV</channel>
+      <channel site="tv.sfr.fr" site_id="125" lang="fr" xmltv_id="Mezzo.fr@SD">Mezzo</channel>
+      <channel site="tv.sfr.fr" site_id="2353" lang="fr" xmltv_id="MGGTV.fr@SD">MGG TV</channel>
+      <channel site="tv.sfr.fr" site_id="1045" lang="fr" xmltv_id="MoselleTV.fr@SD">vià Mirabelle</channel>
+      <channel site="tv.sfr.fr" site_id="128" lang="fr" xmltv_id="MTV.fr@SD">MTV</channel>
+      <channel site="tv.sfr.fr" site_id="829" lang="fr" xmltv_id="MyZenTV.fr@SD">My Zen TV</channel>
       <channel site="programme-tv.net" site_id="nautical-channel-109" lang="fr" xmltv_id="NauticalChannel.it@SD">Nautical Channel</channel>
-      <channel site="programme-tv.net" site_id="nickelodeon-99" lang="fr" xmltv_id="Nickelodeon.fr@SD">Nickelodéon</channel>
-      <channel site="programme-tv.net" site_id="nickelodeon-junior-199" lang="fr" xmltv_id="NickelodeonJunior.fr@SD">Nickelodeon Junior</channel>
-      <channel site="programme-tv.net" site_id="novelas-tv-400" lang="fr" xmltv_id="NovelasTV.fr@SD">Novelas TV</channel>
+      <channel site="tv.sfr.fr" site_id="473" lang="fr" xmltv_id="Nickelodeon.fr@SD">Nickelodeon</channel>
+      <channel site="tv.sfr.fr" site_id="888" lang="fr" xmltv_id="NickelodeonJunior.fr@SD">Nickelodeon Junior</channel>
+      <channel site="tv.sfr.fr" site_id="3769" lang="fr" xmltv_id="NovelasTV.fr@SD">NOVELAS</channel>
       <channel site="tv.sfr.fr" site_id="4138" lang="fr" xmltv_id="NOVO19.fr@HD">NOVO19</channel>
-      <channel site="programme-tv.net" site_id="nrj-hits-167" lang="fr" xmltv_id="NRJHits.fr@SD">NRJ Hits</channel>
+      <channel site="tv.sfr.fr" site_id="605" lang="fr" xmltv_id="NRJHits.fr@SD">NRJ Hits</channel>
       <channel site="tv.sfr.fr" site_id="3538" lang="fr" xmltv_id="OneNationTV.sn@SD">ON TV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90597" lang="fr" xmltv_id="ORTBTV.bj@SD">BENIN TV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90592" lang="fr" xmltv_id="ORTM1.ml@SD">ORTM</channel>
+      <channel site="tv.sfr.fr" site_id="1003" lang="fr" xmltv_id="ORTBTV.bj@SD">ORTB</channel>
+      <channel site="tv.sfr.fr" site_id="697" lang="fr" xmltv_id="ORTM1.ml@SD">ORTM</channel>
       <channel site="tv.sfr.fr" site_id="1285" lang="fr" xmltv_id="OTV.lb@SD">OTV</channel>
-      <channel site="programme-tv.net" site_id="paris-premiere-15" lang="fr" xmltv_id="ParisPremiere.fr@SD">Paris Première</channel>
+      <channel site="tv.sfr.fr" site_id="145" lang="fr" xmltv_id="ParisPremiere.fr@SD">Paris Première</channel>
       <channel site="programme-tv.net" site_id="piwiplus-104" lang="fr" xmltv_id="PiwiPlus.fr@SD">Piwi+</channel>
       <channel site="programme-tv.net" site_id="planeteplus-16" lang="fr" xmltv_id="PlanetePlus.fr@SD">Planète+</channel>
-      <channel site="chaines-tv.orange.fr" site_id="402" lang="fr" xmltv_id="PlanetePlusAventure.fr@SD">PLANETE+AVENTURE</channel>
       <channel site="programme-tv.net" site_id="planeteplus-crime-investigation-151" lang="fr" xmltv_id="PlanetePlusCrime.fr@SD">Planète+ Crime Investigation</channel>
       <channel site="tv.sfr.fr" site_id="3771" lang="fr" xmltv_id="PuissanceTV.fr@SD">Puissance TV</channel>
-      <channel site="programme-tv.net" site_id="rfm-tv-85" lang="fr" xmltv_id="RFMTV.fr@SD">RFM TV</channel>
-      <channel site="programme-tv.net" site_id="rmc-decouverte-205" lang="fr" xmltv_id="RMCDecouverte.fr@SD">RMC Découverte</channel>
-      <channel site="programme-tv.net" site_id="rmc-sport-1-452" lang="fr" xmltv_id="RMCSport1.fr@SD">RMC Sport 1</channel>
-      <channel site="programme-tv.net" site_id="rmc-story-203" lang="fr" xmltv_id="RMCStory.fr@SD">RMC Story</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90593" lang="fr" xmltv_id="RTI1.ci@SD">RTI1</channel>
-      <channel site="programme-tv.net" site_id="rtl-9-17" lang="fr" xmltv_id="RTL9.lu@SD">RTL 9</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90595" lang="fr" xmltv_id="RTNC.cd@SD">MANDEKA</channel>
+      <channel site="tv.sfr.fr" site_id="241" lang="fr" xmltv_id="RFMTV.fr@SD">RFM TV</channel>
+      <channel site="tv.sfr.fr" site_id="1400" lang="fr" xmltv_id="RMCDecouverte.fr@SD">RMC Découverte</channel>
+      <channel site="tv.sfr.fr" site_id="2665" lang="fr" xmltv_id="RMCSport1.fr@SD">RMC Sport 1</channel>
+      <channel site="tv.sfr.fr" site_id="1402" lang="fr" xmltv_id="RMCStory.fr@SD">RMC Story</channel>
+      <channel site="tv.sfr.fr" site_id="846" lang="fr" xmltv_id="RTI1.ci@SD">RTI 1</channel>
+      <channel site="tv.sfr.fr" site_id="115" lang="fr" xmltv_id="RTL9.lu@SD">RTL9</channel>
+      <channel site="tv.sfr.fr" site_id="1097" lang="fr" xmltv_id="RTNC.cd@SD">RTNC</channel>
       <channel site="programme-tv.net" site_id="rts-un-147" lang="fr" xmltv_id="RTS1.ch@SD">RTS Un</channel>
-      <channel site="programme-tv.net" site_id="science-vie-tv-58" lang="fr" xmltv_id="ScienceVieTV.fr@SD">Science &amp; Vie TV</channel>
-      <channel site="programme-tv.net" site_id="serieclub-18" lang="fr" xmltv_id="SerieClub.fr@SD">serieclub</channel>
-      <channel site="chaines-tv.orange.fr" site_id="1353" lang="fr" xmltv_id="StingrayClassica.ca@SD">STINGRAY CLASSICA</channel>
-      <channel site="programme-tv.net" site_id="syfy-110" lang="fr" xmltv_id="Syfy.fr@SD">Syfy</channel>
-      <channel site="chaines-tv.orange.fr" site_id="4139" lang="fr" xmltv_id="T18.fr@HD">T18</channel>
-      <channel site="programme-tv.net" site_id="tcm-cinema-113" lang="fr" xmltv_id="TCMCinema.fr@SD">TCM Cinéma</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90353" lang="fr" xmltv_id="TebeoTV.fr@SD">TEBEO</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90596" lang="fr" xmltv_id="TeleCongo.cg@SD">TELE CONGO</channel>
+      <channel site="tv.sfr.fr" site_id="63" lang="fr" xmltv_id="ScienceVieTV.fr@SD">Science et Vie TV</channel>
+      <channel site="tv.sfr.fr" site_id="49" lang="fr" xmltv_id="SerieClub.fr@SD">SERIE CLUB</channel>
+      <channel site="tv.sfr.fr" site_id="479" lang="fr" xmltv_id="Syfy.fr@SD">Syfy</channel>
+      <channel site="tv.sfr.fr" site_id="4139" lang="fr" xmltv_id="T18.fr@HD">T18</channel>
+      <channel site="tv.sfr.fr" site_id="185" lang="fr" xmltv_id="TCMCinema.fr@SD">TCM Cinéma</channel>
+      <channel site="tv.sfr.fr" site_id="1321" lang="fr" xmltv_id="TebeoTV.fr@SD">Tébéo</channel>
+      <channel site="tv.sfr.fr" site_id="858" lang="fr" xmltv_id="TeleCongo.cg@SD">TV Congo</channel>
       <channel site="tv.sfr.fr" site_id="3380" lang="fr" xmltv_id="TeleMaroc.ma@SD">Télé Maroc</channel>
       <channel site="programme-tv.net" site_id="teletoonplus-131" lang="fr" xmltv_id="TeletoonPlus.fr@SD">TéléToon+</channel>
-      <channel site="programme-tv.net" site_id="teva-23" lang="fr" xmltv_id="Teva.fr@SD">Téva</channel>
-      <channel site="programme-tv.net" site_id="tf1-19" lang="fr" xmltv_id="TF1.fr@SD">TF1</channel>
-      <channel site="programme-tv.net" site_id="tf1-series-films-201" lang="fr" xmltv_id="TF1SeriesFilms.fr@SD">TF1 Séries Films</channel>
-      <channel site="programme-tv.net" site_id="tfx-14" lang="fr" xmltv_id="TFX.fr@SD">TFX</channel>
-      <channel site="programme-tv.net" site_id="tiji-115" lang="fr" xmltv_id="TiJi.fr@SD">TIJI</channel>
+      <channel site="tv.sfr.fr" site_id="191" lang="fr" xmltv_id="Teva.fr@SD">Téva</channel>
+      <channel site="tv.sfr.fr" site_id="192" lang="fr" xmltv_id="TF1.fr@SD">TF1</channel>
+      <channel site="tv.sfr.fr" site_id="1404" lang="fr" xmltv_id="TF1SeriesFilms.fr@SD">TF1 Séries-Films</channel>
+      <channel site="tv.sfr.fr" site_id="446" lang="fr" xmltv_id="TFX.fr@SD">TFX</channel>
+      <channel site="tv.sfr.fr" site_id="229" lang="fr" xmltv_id="TiJi.fr@SD">Tiji</channel>
       <channel site="programme-tv.net" site_id="tipik-143" lang="fr" xmltv_id="Tipik.be@SD">Tipik</channel>
-      <channel site="programme-tv.net" site_id="tmc-21" lang="fr" xmltv_id="TMC.fr@SD">TMC</channel>
-      <channel site="programme-tv.net" site_id="toute-lhistoire-117" lang="fr" xmltv_id="ToutelHistoire.fr@SD">Toute l'histoire</channel>
-      <channel site="programme-tv.net" site_id="trace-africa-347" lang="fr" xmltv_id="TraceAfrica.fr@SD">Trace Africa</channel>
-      <channel site="chaines-tv.orange.fr" site_id="753" lang="fr" xmltv_id="TraceCaribbean.fr@SD">TRACE CARIBBEAN</channel>
-      <channel site="chaines-tv.orange.fr" site_id="2022" lang="fr" xmltv_id="TraceGospel.fr@SD">TRACE GOSPEL</channel>
-      <channel site="chaines-tv.orange.fr" site_id="2744" lang="fr" xmltv_id="TraceLatina.fr@SD">TRACE LATINA</channel>
+      <channel site="tv.sfr.fr" site_id="195" lang="fr" xmltv_id="TMC.fr@SD">TMC</channel>
+      <channel site="tv.sfr.fr" site_id="7" lang="fr" xmltv_id="ToutelHistoire.fr@SD">Toute l'histoire</channel>
+      <channel site="tv.sfr.fr" site_id="1179" lang="fr" xmltv_id="TraceAfrica.fr@SD">Trace Africa</channel>
+      <channel site="tv.sfr.fr" site_id="753" lang="fr" xmltv_id="TraceCaribbean.fr@SD">TRACE CARIBBEAN</channel>
+      <channel site="tv.sfr.fr" site_id="2022" lang="fr" xmltv_id="TraceGospel.fr@SD">Trace Gospel</channel>
+      <channel site="tv.sfr.fr" site_id="2744" lang="fr" xmltv_id="TraceLatina.fr@SD">Trace Latina</channel>
       <channel site="programme-tv.net" site_id="trace-sport-stars-197" lang="fr" xmltv_id="TraceSportStars.fr@HD">TRACE Sport Stars</channel>
-      <channel site="programme-tv.net" site_id="trace-urban-127" lang="fr" xmltv_id="TraceUrban.fr@SD">Trace Urban</channel>
-      <channel site="chaines-tv.orange.fr" site_id="2977" lang="fr" xmltv_id="TraceVanillaIslands.fr@SD">TRACE VANILLA</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90505" lang="fr" xmltv_id="TV2.dz@SD">CANAL ALGERIE</channel>
-      <channel site="programme-tv.net" site_id="tv5monde-128" lang="fr" xmltv_id="TV5MondeFranceBelgiumSwitzerlandMonaco.fr@SD">TV5MONDE</channel>
+      <channel site="tv.sfr.fr" site_id="325" lang="fr" xmltv_id="TraceUrban.fr@SD">Trace Urban</channel>
+      <channel site="tv.sfr.fr" site_id="2977" lang="fr" xmltv_id="TraceVanillaIslands.fr@SD">Trace Vanilla</channel>
+      <channel site="tv.sfr.fr" site_id="346" lang="fr" xmltv_id="TV2.dz@SD">Canal Algérie</channel>
+      <channel site="tv.sfr.fr" site_id="205" lang="fr" xmltv_id="TV5MondeFranceBelgiumSwitzerlandMonaco.fr@SD">TV5 Monde</channel>
       <channel site="tv.sfr.fr" site_id="1023" lang="fr" xmltv_id="TV78.fr@SD">TV78</channel>
-      <channel site="programme-tv.net" site_id="tvbreizh-129" lang="fr" xmltv_id="TVBreizh.fr@SD">TvBreizh</channel>
-      <channel site="chaines-tv.orange.fr" site_id="3786" lang="fr" xmltv_id="TVMonaco.mc@SD">TVMONACO</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90352" lang="fr" xmltv_id="TVR.fr@SD">TVR RENNES 35</channel>
-      <channel site="programme-tv.net" site_id="ushuaia-tv-132" lang="fr" xmltv_id="UshuaiaTV.fr@SD">Ushuaïa TV</channel>
+      <channel site="tv.sfr.fr" site_id="225" lang="fr" xmltv_id="TVBreizh.fr@SD">TV Breizh</channel>
+      <channel site="tv.sfr.fr" site_id="3786" lang="fr" xmltv_id="TVMonaco.mc@SD">TVMonaco</channel>
+      <channel site="tv.sfr.fr" site_id="539" lang="fr" xmltv_id="TVR.fr@SD">TV Rennes 35</channel>
+      <channel site="tv.sfr.fr" site_id="451" lang="fr" xmltv_id="UshuaiaTV.fr@SD">Ushuaia TV</channel>
       <channel site="tv.sfr.fr" site_id="1750" lang="fr" xmltv_id="viaTelePaese.fr@SD">Télé Paese</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90350" lang="fr" xmltv_id="VosgesTV.fr@SD">VOSGES TV</channel>
-      <channel site="programme-tv.net" site_id="w9-24" lang="fr" xmltv_id="W9.fr@SD">W9</channel>
-      <channel site="programme-tv.net" site_id="warner-tv-403" lang="fr" xmltv_id="WarnerTV.fr@SD">Warner TV</channel>
-      <channel site="chaines-tv.orange.fr" site_id="90403" lang="fr" xmltv_id="ZitataTV.mq@SD">ZITATA TV</channel>
+      <channel site="tv.sfr.fr" site_id="1095" lang="fr" xmltv_id="VosgesTV.fr@SD">vià Vosges</channel>
+      <channel site="tv.sfr.fr" site_id="119" lang="fr" xmltv_id="W9.fr@SD">W9</channel>
+      <channel site="tv.sfr.fr" site_id="2334" lang="fr" xmltv_id="WarnerTV.fr@SD">WARNER TV</channel>
     </channels>
