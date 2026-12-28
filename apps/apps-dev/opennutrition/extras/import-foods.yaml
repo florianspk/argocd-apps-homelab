@@ -5,13 +5,16 @@
 # Les importeurs mettent à jour en place par (source, id) : relancer ne crée aucun doublon.
 # Les produits emballés restent cherchés en direct sur Open Food Facts au premier scan.
 #
-# Job lancé une seule fois. Pour réimporter (nouvelles versions des fichiers) : changer son nom
-# (opennutrition-import-foods-2, ...) en même temps que les adresses ci-dessous.
+# Un Job n'est pas modifiable : Replace + Force le font supprimer et recréer par ArgoCD à chaque
+# changement de ce fichier (image mise à jour par Renovate, nouvelles adresses), ce qui relance l'import.
+# Sans ça, la synchronisation de toute l'app échoue (« field is immutable »).
 # Pas de ttlSecondsAfterFinished : un Job supprimé serait recréé et relancé par ArgoCD.
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: opennutrition-import-foods
+  annotations:
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
 spec:
   backoffLimit: 3
   template:
