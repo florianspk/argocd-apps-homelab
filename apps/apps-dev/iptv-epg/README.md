@@ -7,11 +7,13 @@ Guide TV (XMLTV) pour la TV en direct de Jellyfin, généré dans le cluster par
 - Chaînes : `extras/iptv-epg-channels.yaml` (ConfigMap `channels.xml`, montée dans le pod)
 - Guide servi en interne : `http://iptv-epg.servarr.svc.cluster.local:3000/guide.xml`
   (récupéré chaque nuit à 4h et au démarrage du pod, 3 jours de programmes)
+- Playlist numérotée façon TNT : `http://iptv-epg.servarr.svc.cluster.local:3000/m3u/tv.m3u`
+  (conteneur `playlist`, ConfigMap `extras/iptv-epg-playlist.yaml`)
 
 ## Brancher Jellyfin
 
 1. Tuner : **TV en direct → Tuners → M3U** :
-   `https://iptv-org.github.io/iptv/countries/fr.m3u` (ou `languages/fra.m3u`)
+   `http://iptv-epg.servarr.svc.cluster.local:3000/m3u/tv.m3u`
 2. Guide : **TV en direct → Fournisseurs de données du guide → XMLTV** :
    `http://iptv-epg.servarr.svc.cluster.local:3000/guide.xml`
 3. Tâches planifiées → **Actualiser le guide**.
@@ -19,7 +21,18 @@ Guide TV (XMLTV) pour la TV en direct de Jellyfin, généré dans le cluster par
 Les `xmltv_id` de `channels.xml` sont exactement les `tvg-id` des playlists iptv-org
 (`TF1.fr@SD`, `France2.fr@SD`...) : Jellyfin associe les chaînes sans intervention.
 
-## Mettre à jour la liste des chaînes
+## Ordre des chaînes (numéros)
+
+Jellyfin trie les chaînes par numéro, et la playlist iptv-org n'en a pas (ordre alphabétique).
+Le conteneur `playlist` relit `fr.m3u` toutes les 6 h et ajoute un `tvg-chno` à chaque chaîne :
+
+- `channel-order.txt` (dans `extras/iptv-epg-playlist.yaml`) : une ligne `<numéro> <tvg-id>` ;
+- les chaînes absentes de la liste sont numérotées à partir de 100.
+
+Pour changer l'ordre, modifier `channel-order.txt` (PR). Le pod redémarre seul (Reloader),
+puis lancer **Actualiser le guide** dans Jellyfin.
+
+## Mettre à jour la liste des chaînes du guide
 
 ```sh
 python3 apps/apps-dev/iptv-epg/hack/build-channels.py

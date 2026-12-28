@@ -1,0 +1,96 @@
+# Playlist Jellyfin numérotée façon TNT (TF1 = 1, France 2 = 2...).
+# Le conteneur "playlist" du pod iptv-epg relit la playlist iptv-org toutes les 6 h, ajoute un
+# tvg-chno à chaque chaîne selon channel-order.txt, et sert le résultat à Jellyfin :
+#   http://iptv-epg.servarr.svc.cluster.local:3000/m3u/tv.m3u
+# Les liens des flux restent donc à jour ; seul l'ordre est figé ici.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iptv-epg-playlist
+  namespace: servarr
+data:
+  # "<numéro> <tvg-id>" : le tvg-id exact de la playlist iptv-org (fr.m3u).
+  # Les chaînes absentes de cette liste sont numérotées à partir de 100, dans l'ordre de la playlist.
+  # Pas de Canal+ : iptv-org ne la diffuse pas.
+  channel-order.txt: |
+    1  TF1.fr@SD
+    2  France2.fr@SD
+    3  France3.fr@National
+    4  France4.fr@SD
+    5  France5.fr@SD
+    6  M6.fr@SD
+    7  arte.fr@SD
+    8  LCP.fr@SD
+    9  W9.fr@SD
+    10 TMC.fr@SD
+    11 TFX.fr@SD
+    12 Gulli.fr@SD
+    13 BFMTV.fr@SD
+    14 CNews.fr@SD
+    15 LCI.fr@SD
+    16 Franceinfo.fr@SD
+    17 CStar.fr@SD
+    18 6ter.fr@SD
+    19 RMCStory.fr@SD
+    20 RMCDecouverte.fr@SD
+    21 RMCLife.fr@SD
+    22 TF1SeriesFilms.fr@SD
+    23 LEquipe.fr@SD
+    24 France24.fr@French
+    25 TV5MondeFranceBelgiumSwitzerlandMonaco.fr@SD
+    26 M6Music.fr@SD
+    27 ParisPremiere.fr@SD
+
+  build-playlist.sh: |
+    #!/bin/sh
+    # Renumérote la playlist iptv-org (tvg-chno) selon channel-order.txt, toutes les REFRESH_SECONDS.
+    set -eu
+    SRC="${PLAYLIST_URL:-https://iptv-org.github.io/iptv/countries/fr.m3u}"
+    ORDER="${ORDER_FILE:-/config/channel-order.txt}"
+    OUT="${OUT_DIR:-/out}/tv.m3u"
+    FIRST_FREE="${FIRST_FREE_NUMBER:-100}"
+    INTERVAL="${REFRESH_SECONDS:-21600}"
+    TAB="$(printf '\t')"
+
+    build() {
+      src="$OUT.src"
+      if ! wget -q -T 60 -O "$src" "$SRC"; then
+        echo "$(date) téléchargement de $SRC échoué, playlist précédente conservée"
+        rm -f "$src"
+        return 0
+      fi
+      # Une entrée = #EXTINF + lignes #EXTVLCOPT éventuelles + URL. On l'écrit sur une ligne
+      # "numéro<TAB>entrée" (sauts de ligne remplacés par \001) pour pouvoir trier par numéro.
+      awk -v order="$ORDER" -v next_free="$FIRST_FREE" '
+        BEGIN {
+          while ((getline l < order) > 0) {
+            sub(/#.*/, "", l)
+            if (split(l, f, /[ \t]+/) >= 2 && f[1] ~ /^[0-9]+$/) num[f[2]] = f[1] + 0
+          }
+        }
+        /^#EXTINF/ { entry = $0; inentry = 1; next }
+        inentry && /^#/ { entry = entry "\001" $0; next }
+        inentry && NF {
+          entry = entry "\001" $0; inentry = 0
+          id = ""
+          if (match(entry, /tvg-id="[^"]*"/)) id = substr(entry, RSTART + 8, RLENGTH - 9)
+          if (id != "" && (id in num) && !(id in used)) { n = num[id]; used[id] = 1 }
+          else n = next_free++
+          sub(/^#EXTINF:-1 /, "#EXTINF:-1 tvg-chno=\"" n "\" ", entry)
+          printf "%d\t%s\n", n, entry
+        }
+      ' "$src" | sort -s -n -t "$TAB" -k1,1 | cut -f2- | tr '\001' '\n' > "$OUT.body"
+      count="$(grep -c '^#EXTINF' "$OUT.body" || true)"
+      if [ "$count" -lt 10 ]; then
+        echo "$(date) seulement $count chaînes lues, playlist précédente conservée"
+      else
+        { echo '#EXTM3U'; cat "$OUT.body"; } > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+        echo "$(date) $OUT : $count chaînes"
+      fi
+      rm -f "$src" "$OUT.body"
+    }
+
+    while true; do
+      build
+      sleep "$INTERVAL"
+    done
