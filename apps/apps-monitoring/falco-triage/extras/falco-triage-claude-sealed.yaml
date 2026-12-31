@@ -1,0 +1,16 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: falco-triage-claude
+  namespace: observability
+spec:
+  encryptedData:
+    secret: AgA/bb/XtqZykLWdO5Pw8wWRf8Y6wtNzBBUAgkcnxsnG0mF57i6n9vUIG2fYvk4REaFAN73AqFnrDiWMlNNijGBG5YVDtQ8j4PoBAzu/KK2EzMaOBM72SzPCVYEdOWQyqFTbfmhBYQJd2JZhciGLzkcqnt+mgo2SpVEyNsRxrg/N8M54PqjadBJrFM4y9cpCqa3LKjp3yrYw0kJIdw10i1oH76N574gGSDTzb1Yq1Dxvp7XOjTHDf2jNI7UrWy7yN+TiMUbRdimLdm3m1bnykz5moRGm03eU434pOp+8NQjLW+hKhPmz8cAg6Usgong+yq98H1ssoh5hxS+41VplwIdiTULYTVYKU18t90SLEsk0bBZOvTojEo1sOcVNXs7Ard+MOE/RqDDlTs1YRA0gNJErM/59w9jHNfrKeBfCtr5OTe048Kt2FY3+zPNTLEeI0Xc+WU0PsCeLpvL2we27KKR1VYocM+9n1YU5oQF7juLFlcxsiUmAjl3S/Kr2wCJO+n09+LhSCqArpH4eCtBVpRcBe4HG9qLmCikGg+SjoY+VZqgkapOGJ0SFRWvdimSZRMyudPRLTlwpeMYqs0NE+M/uE3XxEgmvmQkgkOlT+km6Uq8FLShrCtPIWjHwn/z/ckQw13dGCGf3ybYhwk9bRR6ARLNiFLBtFwkGZF3Pv5rvSByQnfON+Ucqdi0LS4cZdCoXBCBJfP9XFl34cCyXZp21qDF2lCQ/HM3CHGCl4lhZCobX2dV0tV2q5sQiTEspw8Q=
+  template:
+    metadata:
+      creationTimestamp: null
+      name: falco-triage-claude
+      namespace: observability
+    type: Opaque
+
