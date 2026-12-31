@@ -27,7 +27,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: janitor
-              image: python:3.13.5-alpine3.22
+              image: python:3.14.5-alpine3.22
               command: ["python3", "-u", "/scripts/janitor.py"]
               env:
                 - name: DRY_RUN
