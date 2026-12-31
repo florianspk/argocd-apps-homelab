@@ -1,0 +1,47 @@
+# Entrée réservée à l'envoi de logs par les serveurs hors cluster (Proxmox, llm-01).
+# Loki n'a pas d'authentification : seul le chemin d'écriture est exposé, jamais la lecture.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loki-push
+  annotations:
+    ingress.cilium.io/force-https: enabled
+spec:
+  ingressClassName: cilium
+  rules:
+    - host: loki.wheezy.lab
+      http:
+        paths:
+          - path: /loki/api/v1/push
+            pathType: Exact
+            backend:
+              service:
+                name: loki
+                port:
+                  number: 3100
+  tls:
+    - hosts:
+        - loki.wheezy.lab
+      secretName: loki-push-tls
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: loki-push-tls
+spec:
+  commonName: Loki push
+  dnsNames:
+    - loki.wheezy.lab
+  duration: 4320h
+  issuerRef:
+    kind: ClusterIssuer
+    name: ingress
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: loki-push-tls
+  subject:
+    organizationalUnits:
+      - Kubernetes
+    organizations:
+      - wheezy.lab
