@@ -186,6 +186,7 @@ WantedBy=timers.target
 | Source | Contenu |
 |---|---|
 | job `cloudflare` : [`cloudflare-exporter`](../../../cloudflare-exporter) (script maison, les exporters publics ignorent les zones gratuites) | requêtes, actions du pare-feu, pays, erreurs. Gauges sur 1 h et 24 h glissantes : pas de `rate()` ni `increase()` |
+| Loki : logs JSON de `cloudflare-exporter` (`{app="cloudflare-exporter"} \| json \| event="firewall"`) | une ligne par requête arrêtée : IP, réseau (ASN), pays, site, chemin, navigateur. Sommer `count` et non les lignes : Cloudflare échantillonne pendant les rafales. Lu toutes les 5 min avec 2 min de décalage, l'heure réelle est dans le champ `time`. Conservé 7 jours (rétention Loki). Un redémarrage peut dupliquer ou perdre quelques minutes d'événements |
 | job `kubernetes-pods` : cloudflared, `:2000` | connexions et requêtes du tunnel |
 
 Token à créer **avant le merge** : Cloudflare > My Profile > API Tokens > Custom token, droit
