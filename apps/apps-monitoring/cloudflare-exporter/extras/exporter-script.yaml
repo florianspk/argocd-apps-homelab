@@ -4,6 +4,8 @@ data:
     """Exporter Prometheus pour les zones Cloudflare gratuites (bibliothèque standard uniquement).
 
     Gauges sur fenêtres glissantes (1h, 24h) : ne pas leur appliquer rate()/increase().
+    Le détail du pare-feu (IP, réseau, URL) sort en JSON sur stdout, pour Loki : trop de valeurs
+    distinctes pour des labels Prometheus.
     """
     import json
     import os
@@ -32,6 +34,17 @@ data:
        quantiles { originResponseDurationMsP95 } }
      } } }"""
 
+    # Une ligne de log par requête arrêtée
+    EVENT_ACTIONS = ["block", "challenge", "managed_challenge", "jschallenge"]
+    EVENT_LIMIT = 2000
+    EVENT_LAG = 120  # secondes : Cloudflare publie les événements avec un peu de retard
+    EVENTS_QUERY = """query($zone: string!, $f: FirewallEventsAdaptiveFilter_InputObject!, $limit: uint64!) {
+     viewer { zones(filter: {zoneTag: $zone}) {
+      firewallEventsAdaptive(limit: $limit, filter: $f, orderBy: [datetime_ASC]) {
+       datetime action source ruleId rayName clientIp clientAsn clientAsnDescription clientCountryName
+       clientRequestHttpHost clientRequestHttpMethodName clientRequestPath userAgent sampleInterval }
+     } } }"""
+
     HELP = {
         "cloudflare_requests": "Requetes sur la fenetre",
         "cloudflare_bytes": "Octets envoyes aux visiteurs sur la fenetre",
@@ -39,20 +52,19 @@ data:
         "cloudflare_country_requests": "Requetes par pays sur la fenetre",
         "cloudflare_origin_p95_seconds": "Temps de reponse p95 de l'origine",
         "cloudflare_zone_success": "1 si la derniere collecte de la zone a reussi",
+        "cloudflare_firewall_events_success": "1 si la derniere lecture des evenements du pare-feu a reussi",
         "cloudflare_zone_last_success_timestamp_seconds": "Derniere collecte reussie",
     }
     lock = threading.Lock()
     data, success, last_ok = {}, {z: 0 for z in ZONES}, {}
+    events_ok, events_from = {z: 0 for z in ZONES}, {}
+    FMT = "%Y-%m-%dT%H:%M:%SZ"
 
 
-    def query(zone_id, seconds):
-        end = datetime.now(timezone.utc)
-        start = end - timedelta(seconds=seconds)
-        fmt = "%Y-%m-%dT%H:%M:%SZ"
-        filt = {"datetime_geq": start.strftime(fmt), "datetime_lt": end.strftime(fmt), "requestSource": "eyeball"}
+    def graphql(query, variables):
         req = urllib.request.Request(
             API,
-            json.dumps({"query": QUERY, "variables": {"zone": zone_id, "f": filt}}).encode(),
+            json.dumps({"query": query, "variables": variables}).encode(),
             {"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json", "User-Agent": "cloudflare-exporter"},
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -63,6 +75,35 @@ data:
         if not zones:
             raise RuntimeError("zone invisible pour ce token")
         return zones[0]
+
+
+    def query(zone_id, seconds):
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(seconds=seconds)
+        filt = {"datetime_geq": start.strftime(FMT), "datetime_lt": end.strftime(FMT), "requestSource": "eyeball"}
+        return graphql(QUERY, {"zone": zone_id, "f": filt})
+
+
+    def log_events(zone, zone_id):
+        """Écrit les requêtes arrêtées depuis la dernière lecture réussie (au plus 24 h en arrière)."""
+        end = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(seconds=EVENT_LAG)
+        start = max(events_from.get(zone, end - timedelta(seconds=INTERVAL)), end - timedelta(hours=24))
+        filt = {"datetime_geq": start.strftime(FMT), "datetime_lt": end.strftime(FMT), "action_in": EVENT_ACTIONS}
+        events = graphql(EVENTS_QUERY, {"zone": zone_id, "f": filt, "limit": EVENT_LIMIT})["firewallEventsAdaptive"]
+        for e in events:
+            # Chemin et navigateur sont choisis par le visiteur : json.dumps échappe, on borne la taille.
+            # Pas de paramètres d'URL : ils peuvent contenir des secrets.
+            # count : lors d'une rafale Cloudflare échantillonne, un événement vaut alors plusieurs requêtes.
+            print(json.dumps({
+                "event": "firewall", "time": e["datetime"], "zone": zone, "action": e["action"],
+                "count": e["sampleInterval"], "source": e["source"], "rule": e["ruleId"], "ray": e["rayName"], "ip": e["clientIp"],
+                "asn": str(e["clientAsn"]), "network": e["clientAsnDescription"], "country": e["clientCountryName"],
+                "host": e["clientRequestHttpHost"][:200], "method": e["clientRequestHttpMethodName"],
+                "path": e["clientRequestPath"][:300], "user_agent": e["userAgent"][:300],
+            }, ensure_ascii=False), flush=True)
+        if len(events) >= EVENT_LIMIT:
+            print(f"{zone}: evenements tronques a {EVENT_LIMIT}", flush=True)
+        events_from[zone] = end
 
 
     def collect(zone, zone_id):
@@ -111,6 +152,14 @@ data:
                         data.pop(zone, None)
                         success[zone] = 0
                     print(f"{zone}: ERREUR {exc}", flush=True)
+                try:
+                    log_events(zone, zone_id)
+                    ok = 1
+                except Exception as exc:  # les métriques restent disponibles sans les événements
+                    ok = 0
+                    print(f"{zone}: ERREUR evenements {exc}", flush=True)
+                with lock:
+                    events_ok[zone] = ok
             time.sleep(INTERVAL)
 
 
@@ -122,6 +171,7 @@ data:
         with lock:
             rows = [(n, l, v) for series in data.values() for (n, l), v in series.items()]
             rows += [("cloudflare_zone_success", (("zone", z),), v) for z, v in success.items()]
+            rows += [("cloudflare_firewall_events_success", (("zone", z),), v) for z, v in events_ok.items()]
             rows += [("cloudflare_zone_last_success_timestamp_seconds", (("zone", z),), v) for z, v in last_ok.items()]
         lines = []
         for name, text in HELP.items():
