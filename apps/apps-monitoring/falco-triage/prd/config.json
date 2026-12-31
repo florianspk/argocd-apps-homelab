@@ -1,0 +1,12 @@
+{
+  "appName": "falco-triage",
+  "env": "prd",
+  "destNamespace": "observability",
+  "destServer": "https://kubernetes.default.svc",
+  "chartRepoURL": "https://bjw-s-labs.github.io/helm-charts",
+  "chart": "app-template",
+  "chartVersion": "5.*",
+  "valuesPath": "monitoring/falco-triage/values.yaml",
+  "valuesGitRepo": "git@github.com:florianspk/values-apps.git",
+  "valuesGitRef": "HEAD"
+}
