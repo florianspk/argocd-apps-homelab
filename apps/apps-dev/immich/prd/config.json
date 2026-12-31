@@ -5,7 +5,7 @@
   "destServer": "https://kubernetes.default.svc",
   "chartRepoURL": "ghcr.io/immich-app/immich-charts",
   "chart": "immich",
-  "chartVersion": "0.10.3",
+  "chartVersion": "0.14.0",
   "valuesPath": "dev/immich/values.yaml",
   "valuesGitRepo": "git@github.com:florianspk/values-apps.git",
   "valuesGitRef": "HEAD"
